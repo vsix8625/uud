@@ -1,3 +1,9 @@
+test/
+build/
+crater/
+.storm
+
+
 # Prerequisites
 *.d
 

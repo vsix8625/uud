@@ -25,6 +25,13 @@ target uud-static
         -DDEBUG
         -DUUD_STATIC
 
+    if(__os__ == "linux")
+    {
+        exclude:
+            src/win32/
+            src/macos/
+    }
+
     sources:
         src/
 
@@ -47,6 +54,13 @@ target uud-shared
         -DDEBUG
         -DUUD_BUILD
 
+    if(__os__ == "linux")
+    {
+        exclude:
+            src/win32/
+            src/macos/
+    }
+
     sources:
         src/
 
@@ -54,17 +68,7 @@ target uud-shared
         -Iinclude
 }
 
-target uuddev
-{
-    out: uuddev
 
-    depends: uud-static
-
-    sources: test/uuddev.c
-
-    includes:
-        -Iinclude
-}
 
 if(run_tests)
 {
@@ -78,6 +82,19 @@ if(run_tests)
         rpath: $ORIGIN/../../../../build/uud-shared/debug/lib // tmp rpath for developing
 
         sources: test/uuderr-test.c
+
+        includes:
+            -Iinclude
+    }
+
+    target memstat-test
+    {
+        out: memstat-test
+        kind: test
+
+        depends: uud-static
+
+        sources: test/memstat-test.c
 
         includes:
             -Iinclude

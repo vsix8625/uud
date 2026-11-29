@@ -1,5 +1,8 @@
+#include "uud/api.h"
+
 #include <stdint.h>
 #include <stddef.h>
+#include <stdbool.h>
 
 // clang-format off
 #ifndef UUD_TYPES_H
@@ -108,6 +111,8 @@ typedef uud_i32 uud_err;
 #define UUD_CHAR_DOLLAR		'$'
 #define UUD_CHAR_UNDERSCORE	'_'
 #define UUD_CHAR_BACKTICK	'`'
+
+#define UUD_UNUSED(v) (void) (v)
 
 #endif // UUD_TYPES_H
 

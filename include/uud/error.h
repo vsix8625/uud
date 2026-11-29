@@ -1,6 +1,5 @@
 #pragma once
 
-#include "uud/api.h"
 #include "uud/types.h"
 
 #define UUD_OK       0
@@ -14,6 +13,8 @@ enum
     UUD_ERR_EOF,
     UUD_ERR_TRUNCATED,
     UUD_ERR_OUT_OF_BOUNDS,
+    UUD_ERR_LIB_NOT_INITIALIZED,
+    UUD_ERR_FAILED_TO_INIT,
 
     UUD_ERR_LAST
 };

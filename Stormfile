@@ -13,6 +13,21 @@ else if (__os__ == "windows")
     print: "Windows detected"
 }
 
+uudMajor: 0 uudMinor: 1 uudPatch: 1
+
+codegen include/uud/build_info.h
+{
+    literal: "#pragma once"
+    literal: "/* ================================================== */"
+    define: UUD_VERSION_STR "uudMajor.uudMinor.uudPatch"
+    define: UUD_VERSION_MAJOR uudMajor
+    define: UUD_VERSION_MINOR uudMinor
+    define: UUD_VERSION_PATCH uudPatch
+    define: UUD_BUILD_HEAD __git_head__
+    define: UUD_BUILD_DESCRIBE __git_describe__
+    literal: "/* ================================================== */"
+}
+
 target uud-static
 {
     out: uud
@@ -99,4 +114,17 @@ if(run_tests)
         includes:
             -Iinclude
     }
+}
+
+target scratchpad
+{
+    out: scratchpad
+    kind: exec
+
+    depends: uud-static
+
+    sources: test/scratchpad.c
+
+    includes:
+        -Iinclude
 }

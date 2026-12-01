@@ -2,13 +2,16 @@
 #include <string.h>
 
 static const char *const msgs_s[] = {
-    [UUD_ERR_PARSE - UUD_ERR_BASE]               = "parse error",
-    [UUD_ERR_CORRUPT - UUD_ERR_BASE]             = "data is corrupt",
-    [UUD_ERR_EOF - UUD_ERR_BASE]                 = "end of data",
-    [UUD_ERR_TRUNCATED - UUD_ERR_BASE]           = "output truncated",
-    [UUD_ERR_OUT_OF_BOUNDS - UUD_ERR_BASE]       = "memory out of bounds",
-    [UUD_ERR_LIB_NOT_INITIALIZED - UUD_ERR_BASE] = "library not initialized",
-    [UUD_ERR_FAILED_TO_INIT - UUD_ERR_BASE]      = "failed to initialize uud",
+    [UUD_ERR_PARSE - UUD_ERR_BASE]              = "parse error",
+    [UUD_ERR_NULLPTR - UUD_ERR_BASE]            = "NULL pointer",
+    [UUD_ERR_CORRUPT - UUD_ERR_BASE]            = "data is corrupt",
+    [UUD_ERR_EOF - UUD_ERR_BASE]                = "end of data",
+    [UUD_ERR_TRUNCATED - UUD_ERR_BASE]          = "output truncated",
+    [UUD_ERR_OUT_OF_BOUNDS - UUD_ERR_BASE]      = "memory out of bounds",
+    [UUD_ERR_FAILED_TO_INIT - UUD_ERR_BASE]     = "failed to initialize uud",
+    [UUD_ERR_LOG_CTX_ACTIVE - UUD_ERR_BASE]     = "log ctx already active",
+    [UUD_ERR_LOG_CTX_NOT_ACTIVE - UUD_ERR_BASE] = "log ctx not active",
+    [UUD_ERR_LOG_LEVEL_MISMATCH - UUD_ERR_BASE] = "log level mismatch",
 };
 
 const char *uud_strerror(uud_err e)

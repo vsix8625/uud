@@ -1,6 +1,27 @@
 #pragma once
 
+#if __has_include("uud/build_info.h")
+    #include "uud/build_info.h"
+#endif
+
+#ifndef UUD_VERSION_MAJOR
+    #define UUD_VERSION_MAJOR 0
+    #define UUD_VERSION_MINOR 1
+    #define UUD_VERSION_PATCH 1
+    #define UUD_VERSION_STR   "0.1.1-unknown"
+#endif
+
+#ifndef UUD_BUILD_DESCRIBE
+    #define UUD_BUILD_DESCRIBE "unknown"
+#endif
+
+#ifndef UUD_BUILD_HEAD
+    #define UUD_BUILD_HEAD "unknown"
+#endif
+
 #include "uud/types.h"
 #include "uud/error.h"
+#include "uud/string.h"
 #include "uud/init.h"
 #include "uud/alloc.h"
+#include "uud/log.h"

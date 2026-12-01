@@ -1,1 +1,42 @@
 #pragma once
+
+#include "uud/types.h"
+
+UUD_BEGIN_DECLS
+
+typedef struct uud_string_s
+{
+    char     *data;
+    uud_usize len;
+} uud_string;
+
+#define UUD_STRING(s)        (uud_string){(s), sizeof((s)) - 1}
+#define UUD_STRING_FMT(uuds) "%.*s", (i32) (uuds).len, (uuds).data
+
+UUD_API void uud_string_print(uud_string s);
+
+UUD_API UUD_NODISCARD uud_string uud_string_format(char *buf, uud_usize cap, const char *fmt, ...);
+
+/* views: never allocate, never write, result may not be NUL-terminated */
+UUD_API UUD_NODISCARD uud_string uud_string_slice(uud_string s, uud_usize start, uud_usize len);
+UUD_API UUD_NODISCARD uud_string uud_string_trim(uud_string s);
+UUD_API UUD_NODISCARD uud_string uud_string_trim_left(uud_string s);
+UUD_API UUD_NODISCARD uud_string uud_string_trim_right(uud_string s);
+
+UUD_API UUD_NODISCARD bool uud_string_eq(uud_string a, uud_string b);
+UUD_API UUD_NODISCARD bool uud_string_starts_with(uud_string s, uud_string prefix);
+UUD_API UUD_NODISCARD bool uud_string_ends_with(uud_string s, uud_string suffix);
+UUD_API UUD_NODISCARD bool uud_string_find(uud_string s, uud_string needle, uud_usize *pos);
+UUD_API UUD_NODISCARD bool uud_string_find_char(uud_string s, char c, uud_usize *pos);
+
+/* chop: shrink *s and return the piece that was removed */
+UUD_API uud_string uud_string_chop_left(uud_string *s, uud_usize n);
+UUD_API uud_string uud_string_chop_right(uud_string *s, uud_usize n);
+UUD_API uud_string uud_string_chop_by_char(uud_string *s, char delim);
+
+/* writes into a caller buffer, so the result IS NUL-terminated */
+UUD_API uud_string uud_string_to_cstr(char *buf, uud_usize cap, uud_string s);
+
+UUD_API UUD_NODISCARD uud_string uud_string_from_cstr(char *s);
+
+UUD_END_DECLS

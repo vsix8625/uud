@@ -1,7 +1,8 @@
 build/
 crater/
 .storm
-
+include/uud/build_info.h
+TAGS
 
 # Prerequisites
 *.d

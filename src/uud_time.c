@@ -15,6 +15,7 @@ void uud__time_init(void)
 
 uud_u64 uud_time_ns(void)
 {
+    if (0 == atomic_load(&time_start_s)) uud__time_init();
     return uud_time_monotonic_ns() - atomic_load(&time_start_s);
 }
 

@@ -1,23 +1,19 @@
-#include <stdatomic.h>
 #include "uud/init.h"
 #include "uud/error.h"
+#include "internal.h"
+
+#include <stdatomic.h>
 
 static atomic_int uud_initialized = 0;
 
-static bool is_initialized(void)
-{
-    return atomic_load(&uud_initialized);
-}
-
 uud_err uud_init(void)
 {
-    if (is_initialized())
-    {
-        return UUD_ERR_LIB_NOT_INITIALIZED;
-    }
+    uud_i32 expected = 0;
+    if (!atomic_compare_exchange_strong(&uud_initialized, &expected, 1)) return UUD_OK;
+
+    uud__time_init();
 
     atomic_store(&uud_initialized, 1);
-
     return UUD_OK;
 }
 

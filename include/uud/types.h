@@ -29,16 +29,6 @@
     UUD_TYPE_LIST(UUD_DEF_TYPE)
 #undef UUD_DEF_TYPE
 
-#if !defined(__cplusplus)
-    #if !defined(__STDC_VERSION__) || __STDC_VERSION__ < 202311L
-        #ifndef nullptr
-            #define nullptr ((void *) 0)
-        #endif
-    #endif
-#endif
-	    
-static_assert(sizeof(void *) == 8);  // std=c23
-
 typedef uud_i32 uud_err;
 
 #define UUD_KiB(x) ((uud_u64) (x) << 10)

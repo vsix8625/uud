@@ -7,8 +7,8 @@
 #ifndef UUD_VERSION_MAJOR
     #define UUD_VERSION_MAJOR 0
     #define UUD_VERSION_MINOR 1
-    #define UUD_VERSION_PATCH 1
-    #define UUD_VERSION_STR   "0.1.1-unknown"
+    #define UUD_VERSION_PATCH 2
+    #define UUD_VERSION_STR   "0.1.2-unknown"
 #endif
 
 #ifndef UUD_BUILD_DESCRIBE

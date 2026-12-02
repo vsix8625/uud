@@ -10,8 +10,17 @@ typedef struct uud_string_s
     uud_usize len;
 } uud_string;
 
-#define UUD_STRING(s)        (uud_string){(s), sizeof((s)) - 1}
-#define UUD_STRING_FMT(uuds) "%.*s", (i32) (uuds).len, (uuds).data
+#define UUD_STRING_INIT(s) {(s), sizeof(s) - 1}
+
+#ifdef __cplusplus
+    #define UUD_STRING(s) (uud_string{(s), sizeof(s) - 1})
+#else
+    #define UUD_STRING(s) ((uud_string) {(s), sizeof(s) - 1})
+#endif
+
+#define UUD_STRING_FMT(s) "%.*s"
+#define UUD_STRING_ARG(s) (int) (s).len, (s).data
+/* printf(UUD_STRING_FMT(s) "\n", UUD_STRING_ARG(s)); */
 
 UUD_API void uud_string_print(uud_string s);
 

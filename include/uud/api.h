@@ -21,11 +21,18 @@
 /* ---- compiler attributes ---------------------------------------------- */
 
 #if defined(__GNUC__) || defined(__clang__)
-    #define UUD_NODISCARD       __attribute__((warn_unused_result))
+    #define UUD_NODISCARD __attribute__((warn_unused_result))
+#elif defined(_MSC_VER) && _MSC_VER >= 1700
+    #include <sal.h>
+    #define UUD_NODISCARD _Check_return_
+#else
+    #define UUD_NODISCARD
+#endif
+
+#if defined(__GNUC__) || defined(__clang__)
     #define UUD_NORETURN        __attribute__((noreturn))
     #define UUD_PRINTF(fmt, va) __attribute__((format(printf, fmt, va)))
 #else
-    #define UUD_NODISCARD
     #define UUD_NORETURN
     #define UUD_PRINTF(fmt, va)
 #endif

@@ -13,7 +13,7 @@ else if (__os__ == "windows")
     print: "Windows detected"
 }
 
-uudMajor: 0 uudMinor: 1 uudPatch: 1
+uudMajor: 0 uudMinor: 1 uudPatch: 3
 
 codegen include/uud/build_info.h
 {

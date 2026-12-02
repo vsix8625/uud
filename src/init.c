@@ -6,6 +6,8 @@
 
 static atomic_int uud_initialized = 0;
 
+static_assert(sizeof(void *) == 8);  // std=c23
+
 uud_err uud_init(void)
 {
     uud_i32 expected = 0;

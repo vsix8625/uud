@@ -2,7 +2,7 @@
 
 #include "uud/types.h"
 
-typedef enum : uud_u8
+typedef enum
 {
     UUD_LOG_LEVEL_SILENT = 0,
     UUD_LOG_LEVEL_RAW,
@@ -14,7 +14,7 @@ typedef enum : uud_u8
     UUD_LOG_LEVEL_LAST,
 } uud_log_level;
 
-typedef enum : uud_u8
+typedef enum
 {
     UUD_LOG_NO_TIME = 0,
     UUD_LOG_TIME

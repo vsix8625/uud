@@ -3,7 +3,12 @@ cc: /usr/bin/gcc
 cflags: -Wall -Wextra -Werror -std=c23
 defines: -D_DEFAULT_SOURCE
 
-uudMajor: 0 uudMinor: 1 uudPatch: 4
+uudMajor: 0 uudMinor: 1 uudPatch: 5
+
+codegen VERSION
+{
+    literal: "uudMajor.uudMinor.uudPatch"
+}
 
 codegen include/uud/build_info.h
 {

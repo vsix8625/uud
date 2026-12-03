@@ -1,9 +1,8 @@
-#include "uud/log.h"
+#include "internal.h"
 #include "uud/alloc.h"
 #include "uud/string.h"
 #include "uud/error.h"
 #include "uud/time.h"
-#include "internal.h"
 
 #include <stdatomic.h>
 #include <stdio.h>
@@ -235,4 +234,20 @@ uud_err uud__vlog(struct uud_log_ctx *ctx, uud_log_level level, const char *fmt,
 
     if (heap != nullptr) a->free(nullptr, heap);
     return e;
+}
+
+void uud_log(struct uud_log_ctx *ctx, uud_log_level level, const char *fmt, ...)
+{
+    if (ctx == nullptr || level == UUD_LOG_LEVEL_SILENT || fmt == nullptr ||
+        fmt[0] == UUD_CHAR_NULTERM || level > uud_log_ctx_get_level(ctx))
+        return;
+
+    va_list args;
+    va_start(args, fmt);
+    uud_err e = uud__vlog(ctx, level, fmt, args);
+
+    if (e != UUD_OK && e != UUD_ERR_LOG_LEVEL_MISMATCH)
+        fprintf(stderr, "%s: %s\n", __func__, uud_strerror(e));
+
+    va_end(args);
 }

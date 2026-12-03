@@ -111,17 +111,80 @@ if(run_tests)
     }
 }
 
-target scratchpad
+target uud-test
 {
-    out: scratchpad
+    kind: exec
+
+    depends: uud-static
+
+    cflags: -std=c23 -pedantic -Wall -Wextra -Werror
+
+    defines:: -DUUD_STATIC
+
+    sources: .test/uud-test.c
+
+    includes:
+        -Iinclude
+}
+
+target uud-99
+{
+    out: uud-99
     kind: exec
 
     depends: uud-static
 
     cflags: -std=c99 -pedantic -Wall -Wextra -Werror
 
-    sources: test/scratchpad.c
+    defines:: -DUUD_STATIC
+
+    sources: .test/uud-99.c
 
     includes:
         -Iinclude
+}
+
+if(win32)
+{
+    target uud-static-win32
+    {
+        cc: x86_64-w64-mingw32-gcc
+        out: uud // sk does not append the .lib ext
+        out_dir: build
+        kind: static
+
+        cflags::  -g
+
+        defines::
+            -DDEBUG
+            -DUUD_STATIC
+
+        exclude:
+            src/linux/
+            src/macos/
+            src/posix/
+
+
+        sources:
+            src/
+
+        includes:
+            -Iinclude
+    }
+
+    target uud-win32
+    {
+        cc: x86_64-w64-mingw32-gcc
+        out: uud-win32.exe
+        linker: lld
+
+        depends: uud-static-win32
+
+        defines:: -DUUD_STATIC
+
+        sources: .test/uud-win32.c
+
+        includes:
+            -Iinclude
+    }
 }

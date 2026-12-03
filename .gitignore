@@ -3,6 +3,7 @@ crater/
 .storm
 include/uud/build_info.h
 TAGS
+.test/
 
 # Prerequisites
 *.d

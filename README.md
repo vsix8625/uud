@@ -2,7 +2,7 @@
 
 Named after the quark composition of a proton (**u**p, **u**p, **d**own).
 
-A small C library. It uses C23 internally, and its public headers are safe to
+A C library. It uses C23 internally, and its public headers are safe to
 include from C99 and C++.
 
 > **Status:** early development. The API may change.
@@ -17,7 +17,7 @@ include from C99 and C++.
 | `uud/time.h`   | Stopwatch, local time, epoch seconds                 |
 | `uud/log.h`    | Logger with levels and optional timestamps           |
 | `uud/sys.h`    | System values (page size, open limits) and RAM usage |
-| `uud/init.h`   | Library initialisation                               |
+| `uud/init.h`   | Library initialization                               |
 | `uud/types.h`  | Fixed-width type names                               |
 
 `uud/linux/memstat.h` is an allocator that is available on Linux only.

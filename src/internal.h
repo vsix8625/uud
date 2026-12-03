@@ -3,8 +3,10 @@
 #include <stdarg.h>
 #include "uud/types.h"
 #include "uud/log.h"
+#include "uud/sys.h"
 
 struct tm;
+struct uud_sys;
 
 #define UUD_LOG_FD_STDOUT 1
 #define UUD_LOG_FD_STDERR 2
@@ -34,3 +36,8 @@ bool uud__log_is_tty(uud_i32 fd);
 /* log: write all n bytes to fd. Returns UUD_OK, or an errno-style value
  * (positive, below UUD_ERR_BASE) so uud_strerror can explain it. */
 uud_err uud__log_write(uud_i32 fd, const char *p, uud_usize n);
+
+/* sys */
+uud_u64 uud__sysconf(uud_sysconf_type type);
+
+uud_u64 uud__ram_available(void);

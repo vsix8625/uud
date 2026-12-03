@@ -2,7 +2,81 @@
 
 Named after the quark composition of a proton (**u**p, **u**p, **d**own).
 
-> **Status:** early development. Only `uud/types.h` exists so far; 
+A small C library. It uses C23 internally, and its public headers are safe to
+include from C99 and C++.
+
+> **Status:** early development. The API may change.
+
+## Modules
+
+| Header         | Provides                                             |
+|----------------|------------------------------------------------------|
+| `uud/alloc.h`  | Allocator interface                                  |
+| `uud/error.h`  | Error codes (`uud_err`) and `uud_strerror`           |
+| `uud/string.h` | String views and `uud_string`                        |
+| `uud/time.h`   | Stopwatch, local time, epoch seconds                 |
+| `uud/log.h`    | Logger with levels and optional timestamps           |
+| `uud/sys.h`    | System values (page size, open limits) and RAM usage |
+| `uud/init.h`   | Library initialisation                               |
+| `uud/types.h`  | Fixed-width type names                               |
+
+`uud/linux/memstat.h` is an allocator that is available on Linux only.
+
+## Platforms
+
+| Platform              | State                                          |
+|-----------------------|------------------------------------------------|
+| Linux                 | Main development platform                      |
+| Windows (MinGW-w64)   | Early; cross-compiled on Linux, run under Wine |
+| Windows (MSVC)        | Not tested                                     |
+| macOS                 | Not ported yet                                 |
+
+## Building
+
+uud is built with Storm-Knell (`sk`), configured by the
+`Stormfile`:
+
+```sh
+sk strike
+```
+
+The Windows targets need `mingw-w64-gcc`, plus `wine` to run the binaries.
+
+When using the **static** library on Windows, define `UUD_STATIC` while
+compiling your own code too.
+
+## Example
+
+```c
+#include <uud.h>
+
+int main(void)
+{
+    struct uud_log_ctx *ctx = uud_log_ctx_create();
+    if (ctx == NULL) return 1;
+
+    uud_log_ctx_set_level(ctx, UUD_LOG_LEVEL_INFO);
+    uud_log_ctx_set_logtime(ctx, UUD_LOG_TIME);
+
+    uud_log(ctx, UUD_LOG_LEVEL_INFO, "RAM available: %llu bytes",
+            (unsigned long long) uud_ram_available());
+
+    uud_log_ctx_destroy(&ctx); /* also sets ctx to NULL */
+    return 0;
+}
+```
+
+## Layout
+
+```
+include/uud.h    umbrella header
+include/uud/     public headers
+src/             portable code and internal.h
+src/posix/       POSIX implementations
+src/linux/       Linux-only code
+src/win32/       Windows implementations
+src/macos/       reserved
+```
 
 ## Short type names
 
@@ -51,5 +125,11 @@ X(u16, uint16_t)
 
 ## Conventions
 
-- Library code always uses the prefixed names (`uud_i32`), never `i32`, so it
-  compiles whether or not the opt-in is set.
+- Public names start with `uud_`, internal ones with `uud__`.
+- Library code always uses the prefixed type names (`uud_i32`), never `i32`, so
+  it compiles whether or not the opt-in is set.
+- Functions that write into a caller's buffer NUL-terminate it. String views are
+  never assumed to be NUL-terminated.
+- Mutating functions take pointers. Destroy functions take a pointer to the
+  caller's pointer and set it to `NULL`.
+- Platform code sits behind functions declared in `src/internal.h`.

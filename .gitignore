@@ -61,3 +61,4 @@ dkms.conf
 # debug information files
 *.dwo
 test/scratchpad.c
+cmake-build*/

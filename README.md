@@ -45,6 +45,41 @@ The Windows targets need `mingw-w64-gcc`, plus `wine` to run the binaries.
 When using the **static** library on Windows, define `UUD_STATIC` while
 compiling your own code too.
 
+### With CMake
+
+For those without `sk` (CMake 3.21 or newer). Each variant gets its own build
+directory.
+
+```sh
+# Linux, static
+cmake -S . -B cmake-build
+cmake --build cmake-build
+
+# Linux, shared
+cmake -S . -B cmake-build-shared -DBUILD_SHARED_LIBS=ON
+cmake --build cmake-build-shared
+
+# Windows, static (MinGW-w64 cross build)
+cmake -S . -B cmake-build-win -DCMAKE_SYSTEM_NAME=Windows \
+      -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc
+cmake --build cmake-build-win
+
+# Windows, DLL
+cmake -S . -B cmake-build-win-dll -DBUILD_SHARED_LIBS=ON \
+      -DCMAKE_SYSTEM_NAME=Windows -DCMAKE_C_COMPILER=x86_64-w64-mingw32-gcc
+cmake --build cmake-build-win-dll
+```
+
+Tests (Linux):
+
+```sh
+cmake -S . -B cmake-build -DCMAKE_BUILD_TYPE=Debug -DUUD_TESTS=ON
+cmake --build cmake-build
+ctest --test-dir cmake-build
+```
+
+Other options: `-DUUD_WERROR=ON` treats warnings as errors.
+
 ## Example
 
 ```c

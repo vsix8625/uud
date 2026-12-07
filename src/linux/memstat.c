@@ -45,14 +45,17 @@ static void *ms_realloc(void *ctx, void *p, uud_usize n)
     struct uud_memstat *m = ctx;
 
     uud_usize old = size_of(p);
-    void     *q   = realloc(p, n);
+
+    void *q = realloc(p, n);
     if (q == nullptr) return nullptr;
 
+    /* count q as new allocation */
     if (p == nullptr)
     {
         m->live++;
         m->total_allocs++;
     }
+
     account(m, old, size_of(q));
     return q;
 }

@@ -46,6 +46,6 @@ UUD_API uud_string uud_string_chop_by_char(uud_string *s, char delim);
 /* writes into a caller buffer, so the result IS NUL-terminated */
 UUD_API uud_string uud_string_to_cstr(char *buf, uud_usize cap, uud_string s);
 
-UUD_API UUD_NODISCARD uud_string uud_string_from_cstr(char *s);
+UUD_API UUD_NODISCARD uud_string uud_string_from_cstr(const char *s);
 
 UUD_END_DECLS

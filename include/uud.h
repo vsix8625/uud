@@ -26,3 +26,4 @@
 #include "uud/alloc.h"
 #include "uud/log.h"
 #include "uud/sys.h"
+#include "uud/fs.h"

@@ -5,22 +5,22 @@
 
 static bool is_space_(char c)
 {
-    return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f';
+    return c == UUD_CHAR_SPACE || c == UUD_CHAR_TAB || c == UUD_CHAR_NEWLINE ||
+           c == UUD_CHAR_CARRIAGE_RETURN || c == UUD_CHAR_FORM_FEED || c == UUD_CHAR_VERTICAL_TAB;
 }
 
-uud_string uud_string_from_cstr(char *s)
+uud_string uud_string_from_cstr(const char *s)
 {
     if (s == nullptr || s[0] == UUD_CHAR_NULTERM) return (uud_string) {0};
 
-    return (uud_string) {.data = s, .len = strlen(s)};
+    return (uud_string) {.data = (char *) s, .len = strlen(s)};
 }
 
 void uud_string_print(uud_string s)
 {
     if (s.data == nullptr || s.len == 0) return;
 
-    for (uud_usize i = 0; i < s.len; ++i)
-        putchar(s.data[i]);
+    for (uud_usize i = 0; i < s.len; ++i) putchar(s.data[i]);
 }
 
 static uud_string string_vformat(char *buf, uud_usize cap, const char *fmt, va_list ap)
@@ -77,8 +77,7 @@ uud_string uud_string_slice(uud_string s, uud_usize start, uud_usize len)
 uud_string uud_string_trim_left(uud_string s)
 {
     uud_usize i = 0;
-    while (i < s.len && is_space_(s.data[i]))
-        i++;
+    while (i < s.len && is_space_(s.data[i])) i++;
 
     return uud_string_slice(s, i, s.len - i);
 }
@@ -86,16 +85,13 @@ uud_string uud_string_trim_left(uud_string s)
 uud_string uud_string_trim_right(uud_string s)
 {
     uud_usize n = s.len;
-    while (n > 0 && is_space_(s.data[n - 1]))
-        n--;
+    while (n > 0 && is_space_(s.data[n - 1])) n--;
 
     return uud_string_slice(s, 0, n);
 }
 
 uud_string uud_string_trim(uud_string s)
-{
-    return uud_string_trim_right(uud_string_trim_left(s));
-}
+{ return uud_string_trim_right(uud_string_trim_left(s)); }
 
 bool uud_string_eq(uud_string a, uud_string b)
 {

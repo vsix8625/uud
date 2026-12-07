@@ -5,9 +5,7 @@
 UUD_BEGIN_DECLS
 
 struct uud_stopwatch
-{
-    uud_u64 start, stop;
-};
+{ uud_u64 start, stop; };
 
 typedef enum
 {

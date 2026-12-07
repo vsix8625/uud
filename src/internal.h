@@ -41,3 +41,14 @@ uud_err uud__log_write(uud_i32 fd, const char *p, uud_usize n);
 uud_u64 uud__sysconf(uud_sysconf_type type);
 
 uud_u64 uud__ram_available(void);
+
+uud_err uud__fs_mkdir(const char *path);
+
+bool uud__fs_isdir(const char *path);
+bool uud__fs_isfile(const char *path);
+
+bool    uud__fs_access(const char *path, uud_u32 mode);
+bool    uud__fs_isexec(const char *path);
+bool    uud__fs_exist(const char *path);
+uud_err uud__fs_rmrf(const char *path);
+uud_err uud__fs_mv(const char *src, const char *dst);

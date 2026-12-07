@@ -33,7 +33,7 @@ uud_u64 uud__sysconf(uud_sysconf_type type)
             if (!GlobalMemoryStatusEx(&ms)) return 0;
             return ms.ullAvailPhys / uud__page_size();
         case UUD_SYSCONF_VERSION:
-        case UUD_SYSCONF_2VERSION:
+        case UUD_SYSCONF_2_VERSION:
         default: return 0;
     }
 }

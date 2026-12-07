@@ -31,22 +31,26 @@ bool uud_fs_isfile(uud_string path)
 bool uud_fs_isdir_cstr(const char *path)
 {
     if (path == nullptr) return false;
-
     return uud__fs_isdir(path);
 }
 
 bool uud_fs_isfile_cstr(const char *path)
 {
     if (path == nullptr) return false;
-
     return uud__fs_isfile(path);
 }
 
 bool uud_fs_isexec(const char *path)
-{ return uud__fs_isexec(path); }
+{
+    if (path == nullptr) return false;
+    return uud__fs_isexec(path);
+}
 
 bool uud_fs_exist(const char *path)
-{ return uud__fs_exist(path); }
+{
+    if (path == nullptr) return false;
+    return uud__fs_exist(path);
+}
 
 static uud_usize trim_seps(char *tmp, uud_usize n)
 {
@@ -97,11 +101,13 @@ uud_err uud_fs_mkdir(uud_string path)
     return uud__fs_mkdir(tmp);
 }
 
-uud_err uud_fs_mkdir_cstr(const char *s)
-{ return uud_fs_mkdir(uud_string_from_cstr(s)); }
+uud_err uud_fs_mkdir_cstr(const char *path)
+{ return uud_fs_mkdir(uud_string_from_cstr(path)); }
 
 uud_err uud_fs_rmrf(const char *path)
 {
+    if (path == nullptr) return UUD_ERR_NULLPTR;
+
     uud_usize n = strlen(path);
     if (n == 0) return UUD_ERR_STRING_EMPTY;
     if (n >= UUD_PATH_MAX) return UUD_ERR_PATH_TOO_LONG;
@@ -116,4 +122,7 @@ uud_err uud_fs_rmrf(const char *path)
 }
 
 uud_err uud_fs_mv(const char *src, const char *dst)
-{ return uud__fs_mv(src, dst); }
+{
+    if (src == nullptr || dst == nullptr) return UUD_ERR_NULLPTR;
+    return uud__fs_mv(src, dst);
+}

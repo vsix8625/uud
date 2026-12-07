@@ -15,9 +15,9 @@ uud_err uud__log_write(uud_i32 fd, const char *p, uud_usize n)
 
     while (n > 0)
     {
-        unsigned int chunk = (n > INT_MAX) ? INT_MAX : (unsigned int) n;
+        uud_u32 chunk = (n > INT_MAX) ? INT_MAX : (uud_u32) n;
 
-        int w = _write(fd, p, chunk);
+        uud_i32 w = _write(fd, p, chunk);
 
         if (w < 0) return (uud_err) errno;
         if (w == 0) return (uud_err) EIO;

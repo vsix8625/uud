@@ -78,8 +78,4 @@ uud_err uud__fs_rmrf(const char *path)
 }
 
 uud_err uud__fs_mv(const char *src, const char *dst)
-{
-    if (src == nullptr || dst == nullptr) return UUD_ERR_NULLPTR;
-
-    return (rename(src, dst) == 0) ? UUD_OK : (uud_err) errno;
-}
+{ return (rename(src, dst) == 0) ? UUD_OK : (uud_err) errno; }

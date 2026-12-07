@@ -38,6 +38,8 @@ uud is built with Storm-Knell (`sk`), configured by the
 
 ```sh
 sk strike
+# or for Windows targets
+sk strike --set=win32
 ```
 
 The Windows targets need `mingw-w64-gcc`, plus `wine` to run the binaries.
@@ -47,8 +49,7 @@ compiling your own code too.
 
 ### With CMake
 
-For those without `sk` (CMake 3.21 or newer). Each variant gets its own build
-directory.
+CMake 3.21 or newer. Each variant gets its own build directory.
 
 ```sh
 # Linux, static

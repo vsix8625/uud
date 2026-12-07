@@ -7,7 +7,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 
 project(uud VERSION ${UUD_VERSION} LANGUAGES C)
 
-# ---- build_info.h ------------------------------------------------------
+# ---- build-info.h ------------------------------------------------------
 set(UUD_BUILD_HEAD "unknown")
 set(UUD_BUILD_DESCRIBE "unknown")
 
@@ -32,7 +32,7 @@ if(Git_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git")
 endif()
 
 # same path sk writes to, so a stale copy can never shadow this one
-file(CONFIGURE OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/include/uud/build_info.h"
+file(CONFIGURE OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/include/uud/build-info.h"
      CONTENT [[#pragma once
 /* ================================================== */
 #define UUD_VERSION_STR "@PROJECT_VERSION@"

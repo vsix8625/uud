@@ -3,14 +3,14 @@ cc: /usr/bin/gcc
 cflags: -Wall -Wextra -Werror -std=c23
 defines: -D_DEFAULT_SOURCE
 
-uudMajor: 0 uudMinor: 2 uudPatch: 0
+uudMajor: 0 uudMinor: 3 uudPatch: 0
 
 codegen VERSION
 {
     literal: "uudMajor.uudMinor.uudPatch"
 }
 
-codegen include/uud/build_info.h
+codegen include/uud/build-info.h
 {
     literal: "#pragma once"
     literal: "/* ================================================== */"
@@ -35,12 +35,9 @@ target uud-static
         -DDEBUG
         -DUUD_STATIC
 
-    if(__os__ == "linux")
-    {
-        exclude:
-            src/win32/
-            src/macos/
-    }
+    exclude:
+        src/win32/
+        src/macos/
 
     sources:
         src/
@@ -64,81 +61,12 @@ target uud-shared
         -DDEBUG
         -DUUD_BUILD
 
-    if(__os__ == "linux")
-    {
-        exclude:
-            src/win32/
-            src/macos/
-    }
+    exclude:
+        src/win32/
+        src/macos/
 
     sources:
         src/
-
-    includes:
-        -Iinclude
-}
-
-
-
-if(run_tests)
-{
-    target uuderr-test
-    {
-        out: uuderr-test
-        kind: test
-
-        depends: uud-shared
-
-        rpath: $ORIGIN/../../../../build/uud-shared/debug/lib // tmp rpath for developing
-
-        sources: test/uuderr-test.c
-
-        includes:
-            -Iinclude
-    }
-
-    target memstat-test
-    {
-        out: memstat-test
-        kind: test
-
-        depends: uud-static
-
-        sources: test/memstat-test.c
-
-        includes:
-            -Iinclude
-    }
-}
-
-target uud-test
-{
-    kind: exec
-
-    depends: uud-static
-
-    cflags: -std=c23 -pedantic -Wall -Wextra -Werror
-
-    defines:: -DUUD_STATIC
-
-    sources: .test/uud-test.c
-
-    includes:
-        -Iinclude
-}
-
-target uud-99
-{
-    out: uud-99
-    kind: exec
-
-    depends: uud-static
-
-    cflags: -std=c99 -pedantic -Wall -Wextra -Werror
-
-    defines:: -DUUD_STATIC
-
-    sources: .test/uud-99.c
 
     includes:
         -Iinclude
@@ -182,7 +110,72 @@ if(win32)
 
         defines:: -DUUD_STATIC
 
-        sources: .test/uud-win32.c
+        sources: .test/uud-test.c
+
+        includes:
+            -Iinclude
+    }
+}
+
+// local test targets
+target uud-test
+{
+    kind: exec
+
+    depends: uud-static
+
+    cflags: -std=c23 -pedantic -Wall -Wextra -Werror
+
+    defines:: -DUUD_STATIC
+
+    sources: .test/uud-test.c
+
+    includes:
+        -Iinclude
+}
+
+target uud-99
+{
+    out: uud-99
+    kind: exec
+
+    depends: uud-static
+
+    cflags: -std=c99 -pedantic -Wall -Wextra -Werror
+
+    defines:: -DUUD_STATIC
+
+    sources: .test/uud-99.c
+
+    includes:
+        -Iinclude
+}
+
+if(run_tests)
+{
+    target uuderr-test
+    {
+        out: uuderr-test
+        kind: test
+
+        depends: uud-shared
+
+        rpath: $ORIGIN/../../../../build/uud-shared/debug/lib // tmp rpath for developing
+
+        sources: test/uuderr-test.c
+
+        includes:
+            -Iinclude
+    }
+
+    target memstat-test
+    {
+        out: memstat-test
+        kind: test
+
+        depends: uud-static
+
+        sources: test/memstat-test.c
 
         includes:
             -Iinclude

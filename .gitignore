@@ -1,7 +1,7 @@
 build/
 crater/
 .storm
-include/uud/build_info.h
+include/uud/build-info.h
 TAGS
 .test/
 

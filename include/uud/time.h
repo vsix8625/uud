@@ -17,27 +17,27 @@ typedef enum
     UUD_TIME_FMT_FILENAME,  // 20260712_184557
 } uud_time_format;
 
+/*
+ * Start the clock now. Optional: if never called, the clock starts on the
+ * first call to any uud_time_* function. Calling it again has no effect.
+ */
+UUD_API void uud_time_start(void);
+
 UUD_API UUD_NODISCARD uud_u64 uud_time_monotonic_ns(void);
 
-/*
- * Get the number of nanoseconds since `uud_init()`.
- */
+/* Get the number of nanoseconds since the clock started. */
 UUD_API UUD_NODISCARD uud_u64 uud_time_ns(void);
-/*
- * Get the number of microseconds since `uud_init()`.
- */
+
+/* Get the number of microseconds since the clock started. */
 UUD_API UUD_NODISCARD uud_u64 uud_time_micro(void);
-/*
- * Get the number of millieseconds since `uud_init()`.
- */
+
+/* Get the number of milliseconds since the clock started. */
 UUD_API UUD_NODISCARD uud_u64 uud_time_ms(void);
-/*
- * Get the number of seconds `float` since `uud_init()`.
- */
+
+/* Get the number of seconds as a 'float' since the clock started. */
 UUD_API UUD_NODISCARD uud_f32 uud_time_f32(void);
-/*
- * Get the number of seconds `double` since `uud_init()`.
- */
+
+/* Get the number of seconds as a 'double' since the clock started. */
 UUD_API UUD_NODISCARD uud_f64 uud_time_f64(void);
 
 UUD_API UUD_NODISCARD uud_u64 uud_time_epoch_sec(void);

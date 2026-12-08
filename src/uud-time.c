@@ -7,7 +7,7 @@
 
 static _Atomic uud_u64 time_start_s = 0;
 
-void uud__time_init(void)
+void uud_time_start(void)
 {
     uud_u64 expected = 0;
     atomic_compare_exchange_strong(&time_start_s, &expected, uud_time_monotonic_ns());
@@ -15,29 +15,21 @@ void uud__time_init(void)
 
 uud_u64 uud_time_ns(void)
 {
-    if (0 == atomic_load(&time_start_s)) uud__time_init();
+    if (0 == atomic_load(&time_start_s)) uud_time_start();
     return uud_time_monotonic_ns() - atomic_load(&time_start_s);
 }
 
 uud_u64 uud_time_micro(void)
-{
-    return uud_time_ns() / 1000ULL;
-}
+{ return uud_time_ns() / 1000ULL; }
 
 uud_u64 uud_time_ms(void)
-{
-    return uud_time_ns() / 1000000ULL;
-}
+{ return uud_time_ns() / 1000000ULL; }
 
 uud_f32 uud_time_f32(void)
-{
-    return (uud_f32) ((uud_f64) uud_time_ns() * 0.000000001);
-}
+{ return (uud_f32) ((uud_f64) uud_time_ns() * 0.000000001); }
 
 uud_f64 uud_time_f64(void)
-{
-    return (uud_f64) uud_time_ns() * 0.000000001;
-}
+{ return (uud_f64) uud_time_ns() * 0.000000001; }
 
 void uud_stopwatch_start(struct uud_stopwatch *sw)
 {

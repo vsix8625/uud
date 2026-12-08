@@ -1,24 +1,12 @@
 # UUD API Reference
 
-**Version:** 0.3.0
+**Version:** 0.3.1
 
 > Automatically generated from public headers.
 
 ## Public API
 
 ### Types
-
-### `uud/fs.h`
-
-```c
-typedef enum
-{
-    UUD_FS_EXISTS = 0,
-    UUD_FS_READ   = 1,
-    UUD_FS_WRITE  = 2,
-    UUD_FS_EXEC   = 4,
-} udd_fs_acces;
-```
 
 ### `uud/log.h`
 
@@ -128,14 +116,6 @@ UUD_API UUD_NODISCARD uud_err uud_fs_rmrf(const char *s);
 UUD_API UUD_NODISCARD uud_err uud_fs_mv(const char *src, const char *dst);
 ```
 
-### `uud/init.h`
-
-```c
-UUD_API UUD_NODISCARD uud_err uud_init(void);
-
-UUD_API void uud_quit(void);
-```
-
 ### `uud/log.h`
 
 ```c
@@ -210,6 +190,8 @@ UUD_API UUD_NODISCARD uud_u64 uud_ram_used(void);
 ### `uud/time.h`
 
 ```c
+UUD_API void uud_time_start(void);
+
 UUD_API UUD_NODISCARD uud_u64 uud_time_monotonic_ns(void);
 
 UUD_API UUD_NODISCARD uud_u64 uud_time_ns(void);
@@ -263,7 +245,6 @@ UUD_API UUD_NODISCARD struct uud_alloc uud_memstat_alloc(struct uud_memstat *m);
 - `uud/cpu.h`
 - `uud/error.h`
 - `uud/fs.h`
-- `uud/init.h`
 - `uud/linux/memstat.h` (Linux)
 - `uud/log.h`
 - `uud/string.h`

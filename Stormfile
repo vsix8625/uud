@@ -3,7 +3,7 @@ cc: /usr/bin/gcc
 cflags: -Wall -Wextra -Werror -std=c23
 defines: -D_DEFAULT_SOURCE
 
-uudMajor: 0 uudMinor: 3 uudPatch: 0
+uudMajor: 0 uudMinor: 4 uudPatch: 0
 
 codegen VERSION
 {

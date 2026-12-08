@@ -22,7 +22,6 @@
 #include "uud/types.h"
 #include "uud/error.h"
 #include "uud/string.h"
-#include "uud/init.h"
 #include "uud/alloc.h"
 #include "uud/log.h"
 #include "uud/sys.h"

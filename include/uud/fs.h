@@ -4,14 +4,6 @@
 
 UUD_BEGIN_DECLS
 
-typedef enum
-{
-    UUD_FS_EXISTS = 0,
-    UUD_FS_READ   = 1,
-    UUD_FS_WRITE  = 2,
-    UUD_FS_EXEC   = 4,
-} udd_fs_acces;
-
 UUD_API UUD_NODISCARD bool    uud_fs_isdir(uud_string path);
 UUD_API UUD_NODISCARD bool    uud_fs_isfile(uud_string path);
 UUD_API UUD_NODISCARD bool    uud_fs_isdir_cstr(const char *path);

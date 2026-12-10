@@ -6,6 +6,12 @@
 #include <string.h>
 #include <errno.h>
 
+uud_string uud_fs_getcwd(char *buf, uud_usize cap)
+{
+    if (uud__fs_getcwd(buf, cap) != UUD_OK) return (uud_string) {0};
+    return uud_string_from_cstr(buf);
+}
+
 bool uud_fs_isdir(uud_string path)
 {
     if (path.data == nullptr || path.len == 0) return false;
@@ -125,4 +131,13 @@ uud_err uud_fs_mv(const char *src, const char *dst)
 {
     if (src == nullptr || dst == nullptr) return UUD_ERR_NULLPTR;
     return uud__fs_mv(src, dst);
+}
+
+// ----------------------------------------------------------------------------------------------------
+
+uud_err uud_fs_which(const char *name, char *out, uud_usize cap)
+{
+    if (name == nullptr || out == nullptr || cap == 0) return UUD_ERR_NULLPTR;
+
+    return uud__fs_which(name, out, cap);
 }

@@ -55,7 +55,7 @@ typedef uud_i32 uud_err;
 #define UUD_I32_MAX	(INT32_MAX)
 #define UUD_U32_MAX	(UINT32_MAX)
 #define UUD_U8_MAX	(UINT8_MAX)
-#define UUD_ARRAY_MAX	(EIR_U64_MAX / (2 * sizeof(void *)))
+#define UUD_ARRAY_MAX	(UUD_U64_MAX / (2 * sizeof(void *)))
 
 #define UUD_ARRAY_SIZE(arr) (sizeof((arr)) / sizeof((arr)[0]))
 

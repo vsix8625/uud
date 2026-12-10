@@ -225,10 +225,7 @@ uud_err uud__vlog(struct uud_log_ctx *ctx, uud_log_level level, const char *fmt,
         if (total >= TRUNC_MARKER_LEN)
             memcpy(buf + total - TRUNC_MARKER_LEN, trunc_marker_s, TRUNC_MARKER_LEN);
     }
-    else if (level != UUD_LOG_LEVEL_RAW)
-    {
-        buf[total++] = UUD_CHAR_NEWLINE;
-    }
+    else if (level != UUD_LOG_LEVEL_RAW) { buf[total++] = UUD_CHAR_NEWLINE; }
 
     uud_err e = uud__log_write(fd, buf, total);
 

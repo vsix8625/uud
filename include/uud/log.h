@@ -22,6 +22,7 @@ typedef enum
 
 UUD_BEGIN_DECLS
 
+/* ctx is not thread safe */
 struct uud_log_ctx;
 
 UUD_API void uud_log_ctx_set_level(struct uud_log_ctx *ctx, uud_log_level level);

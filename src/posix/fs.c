@@ -79,3 +79,58 @@ uud_err uud__fs_rmrf(const char *path)
 
 uud_err uud__fs_mv(const char *src, const char *dst)
 { return (rename(src, dst) == 0) ? UUD_OK : (uud_err) errno; }
+
+uud_err uud__fs_getcwd(char *buf, uud_usize cap)
+{
+    if (buf == nullptr || cap == 0) return UUD_ERR_NULLPTR;
+
+    if (getcwd(buf, cap) == nullptr)
+    {
+        buf[0] = UUD_CHAR_NULTERM;
+        return (uud_err) errno;
+    }
+
+    return UUD_OK;
+}
+
+static uud_err copy_out(const char *s, char *out, uud_usize cap)
+{
+    uud_usize n = strlen(s);
+    if (n >= cap) return (uud_err) ERANGE;
+
+    memcpy(out, s, n + 1);
+    return UUD_OK;
+}
+
+uud_err uud__fs_which(const char *name, char *out, uud_usize cap)
+{
+    out[0] = UUD_CHAR_NULTERM;
+    if (name[0] == UUD_CHAR_NULTERM) return UUD_ERR_STRING_EMPTY;
+
+    if (strchr(name, UUD_CHAR_SLASH) != nullptr)
+        return uud__fs_isexec(name) ? copy_out(name, out, cap) : (uud_err) ENOENT;
+
+    const char *p = getenv("PATH");
+    if (p == nullptr) return (uud_err) ENOENT;
+
+    char tmp[UUD_PATH_MAX];
+
+    while (*p)
+    {
+        const char *end  = strchr(p, UUD_CHAR_COLON);
+        uud_usize   dlen = end ? (uud_usize) (end - p) : strlen(p);
+
+        if (dlen > 0)
+        {
+            uud_i32 n = snprintf(tmp, sizeof(tmp), "%.*s/%s", (uud_i32) dlen, p, name);
+
+            if (n > 0 && (uud_usize) n < sizeof(tmp) && uud__fs_isexec(tmp))
+                return copy_out(tmp, out, cap);
+        }
+
+        if (end == nullptr) break;
+        p = end + 1;
+    }
+
+    return (uud_err) ENOENT;
+}

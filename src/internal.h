@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdarg.h>
+
 #include "uud/types.h"
 #include "uud/log.h"
 #include "uud/sys.h"
@@ -46,3 +47,14 @@ bool    uud__fs_isexec(const char *path);
 bool    uud__fs_exist(const char *path);
 uud_err uud__fs_rmrf(const char *path);
 uud_err uud__fs_mv(const char *src, const char *dst);
+uud_err uud__fs_getcwd(char *buf, uud_usize cap);
+uud_err uud__fs_which(const char *name, char *out, uud_usize cap);
+
+struct uud_arena;
+
+struct uud_arena *uud__arena_create(const char *name, uud_usize cap);
+void              uud__arena_destroy(struct uud_arena *a);
+void              uud__arena_release(struct uud_arena *a);
+void              uud__arena_set_used(struct uud_arena *a, uud_usize used);
+void              uud__arena_set_base(struct uud_arena *a, void *base);
+bool              uud__arena_commit(void *base, uud_usize size);

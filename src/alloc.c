@@ -34,10 +34,7 @@ static void *def_realloc(void *ctx, void *p, uud_usize sz)
 static void def_free(void *ctx, void *p)
 {
     UUD_UNUSED(ctx);
-    if (p)
-    {
-        UUD_FREE(p);
-    }
+    if (p) UUD_FREE(p);
 }
 
 static const struct uud_alloc default_alloc = {def_alloc,
@@ -47,6 +44,4 @@ static const struct uud_alloc default_alloc = {def_alloc,
                                                nullptr};
 
 const struct uud_alloc *uud_default_alloc(void)
-{
-    return &default_alloc;
-}
+{ return &default_alloc; }

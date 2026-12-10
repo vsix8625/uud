@@ -1,5 +1,8 @@
 #include "uud/error.h"
 #include <string.h>
+#include <stdatomic.h>
+
+static _Thread_local uud_err uud_errno = UUD_OK;
 
 static const char *const msgs_s[] = {
     [UUD_ERR_PARSE - UUD_ERR_BASE]               = "parse error",
@@ -16,6 +19,8 @@ static const char *const msgs_s[] = {
     [UUD_ERR_PATH_TOO_LONG - UUD_ERR_BASE]       = "path too long",
     [UUD_ERR_FS_MKDIR_FAILED - UUD_ERR_BASE]     = "mkdir failed",
     [UUD_ERR_NOT_YET_IMPLEMENTED - UUD_ERR_BASE] = "not yet implemented",
+    [UUD_ERR_ALLOCATION_FAILED - UUD_ERR_BASE]   = "failed to allocate memory",
+    [UUD_ERR_MAP_FAILED - UUD_ERR_BASE]          = "failed to mmap memory",
 };
 
 const char *uud_strerror(uud_err e)
@@ -30,3 +35,14 @@ const char *uud_strerror(uud_err e)
 
     return strerror(e); /* erno values */
 }
+
+uud_err uud_get_error(void)
+{ return uud_errno; }
+
+void uud_set_error(uud_err e)
+{
+    if (e >= UUD_ERR_BASE && e < UUD_ERR_LAST) uud_errno = e;
+}
+
+void uud_clear_error(void)
+{ uud_errno = UUD_OK; }

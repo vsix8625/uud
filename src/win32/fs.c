@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <direct.h>
 
 #include "uud/fs.h"
 #include "uud/error.h"
@@ -174,3 +175,103 @@ uud_err uud__fs_mv(const char *src, const char *dst)
 
     return MoveFileExW(wsrc, wdst, MOVEFILE_REPLACE_EXISTING) ? UUD_OK : map_error(GetLastError());
 }
+
+uud_err uud__fs_getcwd(char *buf, uud_usize cap)
+{
+    if (buf == nullptr || cap == 0) return UUD_ERR_NULLPTR;
+
+    buf[0] = UUD_CHAR_NULTERM;
+
+    wchar_t w[UUD__WIN_PATH_MAX];
+
+    if (_wgetcwd(w, UUD__WIN_PATH_MAX) == nullptr) return (uud_err) errno;
+
+    uud_i32 n = (cap > INT32_MAX) ? INT32_MAX : (uud_i32) cap;
+
+    if (!uud__wide_to_utf8(w, buf, n))
+    {
+        DWORD e = GetLastError();
+        buf[0]  = UUD_CHAR_NULTERM;
+        return (uud_err) (e == ERROR_INSUFFICIENT_BUFFER ? ERANGE : EILSEQ);
+    }
+
+    return UUD_OK;
+}
+
+// ----------------------------------------------------------------------------------------------------
+
+static const wchar_t *k_exts[] = {L".exe", L".com", L".bat", L".cmd"};
+
+static bool probe(const wchar_t *dir, size_t dlen, const wchar_t *wname, bool has_ext, wchar_t *res)
+{
+    size_t nlen  = wcslen(wname);
+    size_t nexts = has_ext ? 1 : 4;
+
+    for (size_t i = 0; i < nexts; i++)
+    {
+        const wchar_t *ext  = has_ext ? L"" : k_exts[i];
+        size_t         elen = wcslen(ext);
+        size_t         off  = 0;
+
+        if (dlen + 1 + nlen + elen >= UUD__WIN_PATH_MAX) continue;
+
+        if (dlen > 0)
+        {
+            memcpy(res, dir, dlen * sizeof(wchar_t));
+            res[dlen] = L'\\';
+            off       = dlen + 1;
+        }
+        memcpy(res + off, wname, nlen * sizeof(wchar_t));
+        memcpy(res + off + nlen, ext, (elen + 1) * sizeof(wchar_t));
+
+        DWORD a = GetFileAttributesW(res);
+        if (a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY)) return true;
+    }
+    return false;
+}
+
+uud_err uud__fs_which(const char *name, char *out, uud_usize cap)
+{
+    out[0] = UUD_CHAR_NULTERM;
+    if (name[0] == UUD_CHAR_NULTERM) return UUD_ERR_STRING_EMPTY;
+
+    wchar_t wname[UUD__WIN_PATH_MAX];
+    wchar_t res[UUD__WIN_PATH_MAX];
+
+    uud_err e = uud__to_wide(name, wname, UUD__WIN_PATH_MAX);
+    if (e != UUD_OK) return e;
+
+    bool has_ext = has_exec_ext(name);
+    bool found   = false;
+
+    if (wcspbrk(wname, L"\\/") != nullptr) { found = probe(nullptr, 0, wname, has_ext, res); }
+    else
+    {
+        const wchar_t *p = _wgetenv(L"PATH");
+
+        while (p != nullptr && *p && !found)
+        {
+            const wchar_t *end  = wcschr(p, L';');
+            uud_usize      dlen = end ? (uud_usize) (end - p) : wcslen(p);
+
+            if (dlen > 0) found = probe(p, dlen, wname, has_ext, res);
+
+            if (end == nullptr) break;
+            p = end + 1;
+        }
+    }
+
+    if (!found) return (uud_err) ENOENT;
+
+    uud_i32 n = (cap > INT32_MAX) ? INT32_MAX : (uud_i32) cap;
+
+    if (!uud__wide_to_utf8(res, out, n))
+    {
+        out[0] = UUD_CHAR_NULTERM;
+        return (uud_err) ERANGE;
+    }
+
+    return UUD_OK;
+}
+
+// ----------------------------------------------------------------------------------------------------

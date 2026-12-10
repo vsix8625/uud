@@ -22,6 +22,8 @@ enum
     UUD_ERR_PATH_TOO_LONG,
     UUD_ERR_FS_MKDIR_FAILED,
     UUD_ERR_NOT_YET_IMPLEMENTED,
+    UUD_ERR_ALLOCATION_FAILED,
+    UUD_ERR_MAP_FAILED,
 
     UUD_ERR_LAST
 };
@@ -29,5 +31,10 @@ enum
 UUD_BEGIN_DECLS
 
 UUD_API const char *uud_strerror(uud_err e);
+
+UUD_API UUD_NODISCARD uud_err uud_get_error(void);
+
+UUD_API void uud_set_error(uud_err e);
+UUD_API void uud_clear_error(void);
 
 UUD_END_DECLS

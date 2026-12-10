@@ -1,9 +1,7 @@
 #include "internal.h"
 
 uud_u64 uud_sysconf(uud_sysconf_type type)
-{
-    return uud__sysconf(type);
-}
+{ return uud__sysconf(type); }
 
 uud_u64 uud_ram_total(void)
 {
@@ -12,9 +10,7 @@ uud_u64 uud_ram_total(void)
 }
 
 uud_u64 uud_ram_available(void)
-{
-    return uud__ram_available();
-}
+{ return uud__ram_available(); }
 
 uud_u64 uud_ram_used(void)
 {

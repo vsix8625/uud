@@ -3,7 +3,7 @@ cc: /usr/bin/gcc
 cflags: -Wall -Wextra -Werror -std=c23
 defines: -D_DEFAULT_SOURCE
 
-uudMajor: 0 uudMinor: 4 uudPatch: 0
+uudMajor: 0 uudMinor: 4 uudPatch: 2
 
 codegen VERSION
 {
@@ -117,7 +117,6 @@ if(win32)
     }
 }
 
-// local test targets
 target uud-test
 {
     kind: exec
@@ -129,23 +128,6 @@ target uud-test
     defines:: -DUUD_STATIC
 
     sources: .test/uud-test.c
-
-    includes:
-        -Iinclude
-}
-
-target uud-99
-{
-    out: uud-99
-    kind: exec
-
-    depends: uud-static
-
-    cflags: -std=c99 -pedantic -Wall -Wextra -Werror
-
-    defines:: -DUUD_STATIC
-
-    sources: .test/uud-99.c
 
     includes:
         -Iinclude

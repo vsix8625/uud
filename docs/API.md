@@ -1,6 +1,6 @@
 # UUD API Reference
 
-**Version:** 0.3.1
+**Version:** 0.4.2
 
 > Automatically generated from public headers.
 
@@ -53,6 +53,8 @@ typedef enum
     UUD_SYSCONF_2_VERSION,
     UUD_SYSCONF_PHYS_PAGES,
     UUD_SYSCONF_AVPHYS_PAGES,
+    UUD_SYSCONF_NPROC_ONLN,
+    UUD_SYSCONF_LEVEL1_DCACHE_LINESIZE,
 
     UUD_SYSCONF_LAST
 } uud_sysconf_type;
@@ -86,34 +88,94 @@ typedef uud_i32 uud_err;
 UUD_API UUD_NODISCARD const struct uud_alloc *uud_default_alloc(void);
 ```
 
+### `uud/arena.h`
+
+```c
+UUD_API void uud_arena_set_cap(struct uud_arena *a, uud_usize cap);
+
+UUD_API void uud_arena_set_name(struct uud_arena *a, const char *name);
+
+UUD_API UUD_NODISCARD void       *uud_arena_get_base(struct uud_arena *a);
+
+UUD_API UUD_NODISCARD uud_usize   uud_arena_get_capacity(struct uud_arena *a);
+
+UUD_API UUD_NODISCARD uud_usize   uud_arena_get_used(struct uud_arena *a);
+
+UUD_API UUD_NODISCARD const char *uud_arena_get_name(struct uud_arena *a);
+
+UUD_API UUD_NODISCARD uud_usize uud_arena_struct_size(void);
+
+UUD_API UUD_NODISCARD struct uud_arena *uud_arena_create(const char *name, uud_usize cap);
+
+UUD_API void uud_arena_destroy(struct uud_arena *a);
+
+UUD_API UUD_NODISCARD void *uud_arena_alloca(struct uud_arena *a, uud_usize size, uud_usize align);
+
+UUD_API UUD_NODISCARD void *uud_arena_alloc(struct uud_arena *a, uud_usize size);
+
+UUD_API UUD_NODISCARD void *uud_arena_calloc(struct uud_arena *a, uud_usize size);
+
+UUD_API void                uud_arena_reset(struct uud_arena *a);
+
+UUD_API void                uud_arena_release(struct uud_arena *a);
+```
+
+### `uud/array.h`
+
+```c
+UUD_API UUD_NODISCARD struct uud_array *uud_array_create(uud_usize size, struct uud_alloc *alloc);
+
+UUD_API void                            uud_array_destroy(struct uud_array *arr);
+
+UUD_API UUD_NODISCARD uud_err           uud_array_push(struct uud_array *ar, void *item);
+
+UUD_API UUD_NODISCARD void             *uud_array_pop_at(struct uud_array *a, uud_usize idx);
+
+UUD_API UUD_NODISCARD void             *uud_array_pop(struct uud_array *a);
+
+UUD_API UUD_NODISCARD bool uud_array_has(const struct uud_array *a, void *item);
+
+UUD_API UUD_NODISCARD bool uud_array_has_str(const struct uud_array *a, const char *target);
+```
+
 ### `uud/error.h`
 
 ```c
 UUD_API const char *uud_strerror(uud_err e);
+
+UUD_API UUD_NODISCARD uud_err uud_get_error(void);
+
+UUD_API void uud_set_error(uud_err e);
+
+UUD_API void uud_clear_error(void);
 ```
 
 ### `uud/fs.h`
 
 ```c
-UUD_API UUD_NODISCARD bool    uud_fs_isdir(uud_string path);
+UUD_API UUD_NODISCARD bool       uud_fs_isdir(uud_string path);
 
-UUD_API UUD_NODISCARD bool    uud_fs_isfile(uud_string path);
+UUD_API UUD_NODISCARD bool       uud_fs_isfile(uud_string path);
 
-UUD_API UUD_NODISCARD bool    uud_fs_isdir_cstr(const char *path);
+UUD_API UUD_NODISCARD bool       uud_fs_isdir_cstr(const char *path);
 
-UUD_API UUD_NODISCARD bool    uud_fs_isfile_cstr(const char *path);
+UUD_API UUD_NODISCARD bool       uud_fs_isfile_cstr(const char *path);
 
-UUD_API UUD_NODISCARD bool    uud_fs_isexec(const char *path);
+UUD_API UUD_NODISCARD bool       uud_fs_isexec(const char *path);
 
-UUD_API UUD_NODISCARD bool    uud_fs_exist(const char *path);
+UUD_API UUD_NODISCARD bool       uud_fs_exist(const char *path);
 
-UUD_API UUD_NODISCARD uud_err uud_fs_mkdir(uud_string path);
+UUD_API UUD_NODISCARD uud_err    uud_fs_mkdir(uud_string path);
 
-UUD_API UUD_NODISCARD uud_err uud_fs_mkdir_cstr(const char *s);
+UUD_API UUD_NODISCARD uud_err    uud_fs_mkdir_cstr(const char *s);
 
-UUD_API UUD_NODISCARD uud_err uud_fs_rmrf(const char *s);
+UUD_API UUD_NODISCARD uud_err    uud_fs_rmrf(const char *s);
 
-UUD_API UUD_NODISCARD uud_err uud_fs_mv(const char *src, const char *dst);
+UUD_API UUD_NODISCARD uud_err    uud_fs_mv(const char *src, const char *dst);
+
+UUD_API UUD_NODISCARD uud_string uud_fs_getcwd(char *buf, uud_usize cap);
+
+UUD_API UUD_NODISCARD uud_err    uud_fs_which(const char *name, char *out, uud_usize cap);
 ```
 
 ### `uud/log.h`
@@ -241,6 +303,8 @@ UUD_API UUD_NODISCARD struct uud_alloc uud_memstat_alloc(struct uud_memstat *m);
 
 - `uud/alloc.h`
 - `uud/api.h`
+- `uud/arena.h`
+- `uud/array.h`
 - `uud/build-info.h`
 - `uud/cpu.h`
 - `uud/error.h`

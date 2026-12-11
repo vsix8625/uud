@@ -26,11 +26,11 @@ uud_err uud__vlog(struct uud_log_ctx *ctx, uud_log_level level, const char *fmt,
 bool uud__time_localtime(uud_u64 epoch_sec, struct tm *out);
 
 /* log: true if fd (UUD_LOG_FD_STDOUT/STDERR) is an interactive terminal. */
-bool uud__log_is_tty(uud_i32 fd);
+bool uud__log_is_tty(uud_int fd);
 
 /* log: write all n bytes to fd. Returns UUD_OK, or an errno-style value
  * (positive, below UUD_ERR_BASE) so uud_strerror can explain it. */
-uud_err uud__log_write(uud_i32 fd, const char *p, uud_usize n);
+uud_err uud__log_write(uud_int fd, const char *p, uud_usize n);
 
 /* sys */
 uud_u64 uud__sysconf(uud_sysconf_type type);
@@ -58,3 +58,5 @@ void              uud__arena_release(struct uud_arena *a);
 void              uud__arena_set_used(struct uud_arena *a, uud_usize used);
 void              uud__arena_set_base(struct uud_arena *a, void *base);
 bool              uud__arena_commit(void *base, uud_usize size);
+
+// ----------------------------------------------------------------------------------------------------

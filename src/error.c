@@ -21,6 +21,7 @@ static const char *const msgs_s[] = {
     [UUD_ERR_NOT_YET_IMPLEMENTED - UUD_ERR_BASE] = "not yet implemented",
     [UUD_ERR_ALLOCATION_FAILED - UUD_ERR_BASE]   = "failed to allocate memory",
     [UUD_ERR_MAP_FAILED - UUD_ERR_BASE]          = "failed to mmap memory",
+    [UUD_ERR_INVALID_ARG - UUD_ERR_BASE]         = "invalid arg",
 };
 
 const char *uud_strerror(uud_err e)

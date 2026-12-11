@@ -11,7 +11,7 @@
 
 static_assert(UUD_LOG_FD_STDOUT == STDOUT_FILENO && UUD_LOG_FD_STDERR == STDERR_FILENO);
 
-static uud_err write_all(uud_i32 fd, const char *p, uud_usize n)
+static uud_err write_all(uud_int fd, const char *p, uud_usize n)
 {
     while (n > 0)
     {
@@ -31,14 +31,12 @@ static uud_err write_all(uud_i32 fd, const char *p, uud_usize n)
     return UUD_OK;
 }
 
-uud_err uud__log_write(uud_i32 fd, const char *p, uud_usize n)
+uud_err uud__log_write(uud_int fd, const char *p, uud_usize n)
 {
     if (p == nullptr) return UUD_ERR_NULLPTR;
 
     return write_all(fd, p, n);
 }
 
-bool uud__log_is_tty(uud_i32 fd)
-{
-    return isatty(fd);
-}
+bool uud__log_is_tty(uud_int fd)
+{ return isatty(fd); }

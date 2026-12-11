@@ -6,9 +6,11 @@
 uud_u64 uud_time_monotonic_ns(void)
 {
     struct timespec ts;
+
     if (0 == clock_gettime(CLOCK_MONOTONIC, &ts))
     {
-        return (uud_u64) ts.tv_sec * 1000000000ULL + ts.tv_nsec;
+        if (ts.tv_sec < 0 || ts.tv_nsec < 0) return 0;
+        return (uud_u64) ts.tv_sec * 1000000000ULL + (uud_u64) ts.tv_nsec;
     }
 
     return 0;

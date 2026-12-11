@@ -155,7 +155,7 @@ uud_err uud__vlog(struct uud_log_ctx *ctx, uud_log_level level, const char *fmt,
     const struct uud_alloc *a = uud_log_ctx_get_allocptr(ctx);
     if (a == nullptr) return UUD_ERR_NULLPTR;
 
-    uud_i32 fd = (level == UUD_LOG_LEVEL_WARN || level == UUD_LOG_LEVEL_ERROR) ? UUD_LOG_FD_STDERR
+    uud_int fd = (level == UUD_LOG_LEVEL_WARN || level == UUD_LOG_LEVEL_ERROR) ? UUD_LOG_FD_STDERR
                                                                                : UUD_LOG_FD_STDOUT;
     const uud_string prefix =
         uud__log_is_tty(fd) ? color_prefixes_s[level] : plain_prefixes_s[level];
@@ -185,7 +185,7 @@ uud_err uud__vlog(struct uud_log_ctx *ctx, uud_log_level level, const char *fmt,
 
     va_list aq;
     va_copy(aq, args);
-    int n = vsnprintf(stack_buf + hdr_len, sizeof(stack_buf) - hdr_len, fmt, aq);
+    uud_int n = vsnprintf(stack_buf + hdr_len, sizeof(stack_buf) - hdr_len, fmt, aq);
     va_end(aq);
 
     if (n < 0) return UUD_ERR_PARSE;

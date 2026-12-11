@@ -25,9 +25,7 @@ void uud_string_print(uud_string s)
 
 static uud_string string_vformat(char *buf, uud_usize cap, const char *fmt, va_list ap)
 {
-    if (buf == nullptr || cap == 0 || fmt == nullptr) return (uud_string) {0};
-
-    uud_i32 n = vsnprintf(buf, cap, fmt, ap);
+    uud_int n = vsnprintf(buf, cap, fmt, ap);
     if (n < 0)
     {
         buf[0] = UUD_CHAR_NULTERM;
@@ -42,6 +40,8 @@ static uud_string string_vformat(char *buf, uud_usize cap, const char *fmt, va_l
 
 uud_string uud_string_format(char *buf, uud_usize cap, const char *fmt, ...)
 {
+    if (buf == nullptr || cap == 0 || fmt == nullptr) return (uud_string) {0};
+
     va_list ap;
     va_start(ap, fmt);
     uud_string s = string_vformat(buf, cap, fmt, ap);
@@ -195,4 +195,26 @@ uud_string uud_string_to_cstr(char *buf, uud_usize cap, uud_string s)
 
     buf[n] = UUD_CHAR_NULTERM;
     return (uud_string) {.data = buf, .len = n};
+}
+
+uud_sbuf uud_string_buf_init(char *buf, uud_usize cap)
+{ return (uud_sbuf) {.data = buf, .cap = cap, .offset = 0}; }
+
+void uud_string_buf_push(uud_sbuf *sbuf, const char *fmt, ...)
+{
+    if (sbuf == nullptr || fmt == nullptr) return;
+
+    if (sbuf->offset >= sbuf->cap) return;
+
+    va_list args;
+    va_start(args, fmt);
+    uud_usize remaining = sbuf->cap - sbuf->offset;
+    uud_int   written   = vsnprintf(sbuf->data + sbuf->offset, remaining, fmt, args);
+    va_end(args);
+
+    if (written > 0)
+    {
+        uud_usize added = ((uud_usize) written < remaining) ? (uud_usize) written : (remaining - 1);
+        sbuf->offset += added;
+    }
 }

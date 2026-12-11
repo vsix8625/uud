@@ -8,20 +8,23 @@
 #ifndef UUD_TYPES_H
 #define UUD_TYPES_H
 
-#define UUD_TYPE_LIST(X)   \
-    X(i8,    int8_t)       \
-    X(i16,   int16_t)      \
-    X(i32,   int32_t)      \
-    X(i64,   int64_t)      \
-    X(u8,    uint8_t)      \
-    X(u16,   uint16_t)     \
-    X(u32,   uint32_t)     \
-    X(u64,   uint64_t)     \
-    X(f32,   float)        \
-    X(f64,   double)       \
-    X(usize, size_t)       \
-    X(uptr,  uintptr_t)    \
-    X(iptr,  intptr_t)     \
+#define UUD_TYPE_LIST(X)	\
+    X(i8,    int8_t)		\
+    X(i16,   int16_t)		\
+    X(i32,   int32_t)		\
+    X(i64,   int64_t)		\
+    X(u8,    uint8_t)		\
+    X(u16,   uint16_t)		\
+    X(u32,   uint32_t)		\
+    X(u64,   uint64_t)		\
+    X(f32,   float)		\
+    X(f64,   double)		\
+    X(usize, size_t)		\
+    X(uptr,  uintptr_t)		\
+    X(iptr,  intptr_t)		\
+    X(int,   int)		\
+    X(long,  long)		\
+    X(uint,  unsigned int)      \
     X(isize, ptrdiff_t)
 
 

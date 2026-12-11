@@ -29,3 +29,4 @@
 #include "uud/sys.h"
 #include "uud/fs.h"
 #include "uud/cpu.h"
+#include "uud/process.h"

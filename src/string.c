@@ -19,8 +19,8 @@ uud_string uud_string_from_cstr(const char *s)
 void uud_string_print(uud_string s)
 {
     if (s.data == nullptr || s.len == 0) return;
-
     for (uud_usize i = 0; i < s.len; ++i) putchar(s.data[i]);
+    putchar('\n');
 }
 
 static uud_string string_vformat(char *buf, uud_usize cap, const char *fmt, va_list ap)
@@ -182,7 +182,9 @@ uud_string uud_string_chop_by_char(uud_string *s, char delim)
     }
 
     uud_string head = uud_string_slice(*s, 0, i);
-    *s              = uud_string_slice(*s, i + 1, s->len); /* skip the delimiter */
+
+    uud_usize len = s->len;
+    *s            = uud_string_slice(*s, i + 1, len); /* skip the delimiter */
     return head;
 }
 
@@ -197,7 +199,7 @@ uud_string uud_string_to_cstr(char *buf, uud_usize cap, uud_string s)
     return (uud_string) {.data = buf, .len = n};
 }
 
-uud_sbuf uud_string_buf_init(char *buf, uud_usize cap)
+uud_sbuf uud_string_buf_set(char *buf, uud_usize cap)
 { return (uud_sbuf) {.data = buf, .cap = cap, .offset = 0}; }
 
 void uud_string_buf_push(uud_sbuf *sbuf, const char *fmt, ...)

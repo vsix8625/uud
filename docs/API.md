@@ -1,6 +1,6 @@
 # UUD API Reference
 
-**Version:** 0.4.2
+**Version:** 0.5.1
 
 > Automatically generated from public headers.
 
@@ -30,6 +30,19 @@ typedef enum
 } uud_log_time;
 ```
 
+### `uud/process.h`
+
+```c
+typedef enum uud_process_flags
+{
+    UUD_PROCESS_ZERO = 0,
+
+    UUD_PROCESS_ASYNC   = (1 << 0),
+    UUD_PROCESS_SILENT  = (1 << 1),
+    UUD_PROCESS_CAPTURE = (1 << 2)
+} uud_process_flags;
+```
+
 ### `uud/string.h`
 
 ```c
@@ -38,6 +51,12 @@ typedef struct uud_string_s
     char     *data;
     uud_usize len;
 } uud_string;
+
+typedef struct uud_sbuf_s
+{
+    char     *data;
+    uud_usize offset, cap;
+} uud_sbuf;
 ```
 
 ### `uud/sys.h`
@@ -201,6 +220,42 @@ UUD_API void uud_log(struct uud_log_ctx *ctx, uud_log_level level, const char *f
     UUD_PRINTF(3, 4);
 ```
 
+### `uud/process.h`
+
+```c
+UUD_API UUD_NODISCARD uud_err uud_process_create(struct uud_process **proc,
+                                                 struct uud_alloc    *alloc);
+
+UUD_API void uud_process_destroy(struct uud_process **proc);
+
+UUD_API UUD_NODISCARD uud_err uud_process_spawn(struct uud_process        *proc,
+                                                const char                *cmd,
+                                                char                     **args,
+                                                struct uud_process_config *cfg);
+
+UUD_API UUD_NODISCARD uud_err uud_process_wait(struct uud_process *proc);
+
+UUD_API UUD_NODISCARD uud_err uud_process_output_consume(struct uud_process *proc, uud_sbuf *out);
+
+UUD_API UUD_NODISCARD uud_err uud_process_kill(struct uud_process *proc);
+
+UUD_API UUD_NODISCARD struct uud_process_args *uud_process_args_create(uud_usize cap);
+
+UUD_API void uud_process_args_destroy(struct uud_process_args *argv);
+
+UUD_API void uud_process_args_push(struct uud_process_args *argv, const char *arg);
+
+UUD_API void uud_process_args_set_cmd(struct uud_process_args *argv, const char *cmd);
+
+UUD_API UUD_NODISCARD const char *uud_process_args_get_cmd(struct uud_process_args *argv);
+
+UUD_API UUD_NODISCARD char      **uud_process_args_get(struct uud_process_args *argv);
+
+UUD_API UUD_NODISCARD uud_usize   uud_process_args_get_cap(struct uud_process_args *argv);
+
+UUD_API void                      uud_process_args_debug(struct uud_process_args *argv);
+```
+
 ### `uud/string.h`
 
 ```c
@@ -235,6 +290,10 @@ UUD_API uud_string uud_string_chop_by_char(uud_string *s, char delim);
 UUD_API uud_string uud_string_to_cstr(char *buf, uud_usize cap, uud_string s);
 
 UUD_API UUD_NODISCARD uud_string uud_string_from_cstr(const char *s);
+
+UUD_API UUD_NODISCARD uud_sbuf uud_string_buf_init(char *buf, uud_usize cap);
+
+UUD_API void uud_string_buf_push(uud_sbuf *sbuf, const char *fmt, ...) UUD_PRINTF(2, 3);
 ```
 
 ### `uud/sys.h`
@@ -311,6 +370,7 @@ UUD_API UUD_NODISCARD struct uud_alloc uud_memstat_alloc(struct uud_memstat *m);
 - `uud/fs.h`
 - `uud/linux/memstat.h` (Linux)
 - `uud/log.h`
+- `uud/process.h`
 - `uud/string.h`
 - `uud/sys.h`
 - `uud/time.h`

@@ -1,7 +1,7 @@
 #pragma once
 
-#if __has_include("uud/build_info.h")
-    #include "uud/build_info.h"
+#if __has_include("uud/build-info.h")
+    #include "uud/build-info.h"
 #endif
 
 #ifndef UUD_VERSION_MAJOR
@@ -28,5 +28,6 @@
 #include "uud/log.h"
 #include "uud/sys.h"
 #include "uud/fs.h"
+#include "uud/path.h"
 #include "uud/cpu.h"
 #include "uud/process.h"

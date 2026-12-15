@@ -3,7 +3,7 @@ cc: /usr/bin/gcc
 cflags: -Wall -Wextra -Werror -Wconversion -std=c23
 defines: -D_DEFAULT_SOURCE
 
-uudMajor: 0 uudMinor: 5 uudPatch: 1
+uudMajor: 0 uudMinor: 5 uudPatch: 2
 
 codegen VERSION
 {
@@ -161,6 +161,19 @@ if(run_tests)
         depends: uud-static
 
         sources: test/memstat-test.c
+
+        includes:
+            -Iinclude
+    }
+
+    target path-norm-test
+    {
+        out: path-norm-test
+        kind: test
+
+        depends: uud-static
+
+        sources: test/path-normalize-test.c
 
         includes:
             -Iinclude

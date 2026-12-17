@@ -52,4 +52,8 @@ UUD_API UUD_NODISCARD char      **uud_process_args_get(struct uud_process_args *
 UUD_API UUD_NODISCARD uud_usize   uud_process_args_get_cap(struct uud_process_args *argv);
 UUD_API void                      uud_process_args_debug(struct uud_process_args *argv);
 
+UUD_API UUD_NODISCARD uud_u32 uud_process_get_pid(const struct uud_process *proc);
+UUD_API UUD_NODISCARD uud_int uud_process_get_exit_code(const struct uud_process *proc);
+UUD_API UUD_NODISCARD bool    uud_process_is_running(const struct uud_process *proc);
+
 UUD_END_DECLS

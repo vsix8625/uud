@@ -3,7 +3,7 @@ cc: /usr/bin/gcc
 cflags: -Wall -Wextra -Werror -Wconversion -std=c23
 defines: -D_DEFAULT_SOURCE
 
-uudMajor: 0 uudMinor: 5 uudPatch: 2
+uudMajor: 0 uudMinor: 5 uudPatch: 5
 
 codegen VERSION
 {
@@ -118,6 +118,22 @@ if(win32)
         includes:
             -Iinclude
     }
+
+    target uud-win32-proc
+    {
+        cc: x86_64-w64-mingw32-gcc
+        out: uud-win32-proc.exe
+        linker: lld
+
+        depends: uud-static-win32
+
+        defines:: -DUUD_STATIC
+
+        sources: .test/proc-test.c
+
+        includes:
+            -Iinclude
+    }
 }
 
 target uud-test
@@ -161,6 +177,19 @@ if(run_tests)
         depends: uud-static
 
         sources: test/memstat-test.c
+
+        includes:
+            -Iinclude
+    }
+
+    target proc-test
+    {
+        out: proc-test
+        kind: test
+
+        depends: uud-static
+
+        sources: test/process-test.c
 
         includes:
             -Iinclude

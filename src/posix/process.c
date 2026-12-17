@@ -26,9 +26,9 @@ uud_err uud__process_spawn(struct uud_process        *proc,
     proc->exit_code = 0;
     proc->running   = false;
 
-    pid_t   pid       = -1;
-    uud_int err       = 0;
-    uud_int pipe_read = -1;
+    pid_t   pid        = -1;
+    uud_int err        = 0;
+    uud_int pipefds[2] = {-1, -1};
 
     if (cfg != nullptr)
     {
@@ -41,40 +41,26 @@ uud_err uud__process_spawn(struct uud_process        *proc,
 
         if (cfg->flags & UUD_PROCESS_CAPTURE)
         {
-            uud_int pipefds[2] = {-1, -1};
             if (pipe(pipefds) != 0)
             {
                 err = errno;
                 goto cleanup;
             }
 
-            pid = fork();
+            err = posix_spawn_file_actions_adddup2(&actions, pipefds[1], STDOUT_FILENO);
+            if (err != 0) goto cleanup;
 
-            if (pid < 0)
+            err = posix_spawn_file_actions_adddup2(&actions, pipefds[1], STDERR_FILENO);
+            if (err != 0) goto cleanup;
+
+            /* the child keeps only the dup'ed copies */
+            for (uud_int i = 0; i < 2; i++)
             {
-                err = errno;
-                close(pipefds[0]);
-                close(pipefds[1]);
-                goto cleanup;
+                if (pipefds[i] <= STDERR_FILENO) continue;
+
+                err = posix_spawn_file_actions_addclose(&actions, pipefds[i]);
+                if (err != 0) goto cleanup;
             }
-
-            if (pid == 0)
-            {
-                close(pipefds[0]);
-                if (dup2(pipefds[1], STDOUT_FILENO) < 0 || dup2(pipefds[1], STDERR_FILENO) < 0)
-                {
-                    close(pipefds[1]);
-                    _exit(127);
-                }
-                close(pipefds[1]);
-
-                execvp(cmd, args);
-                _exit(errno == ENOENT ? 127 : 126);  // error exit
-            }
-
-            close(pipefds[1]);
-            pipe_read = pipefds[0];
-            goto done;
         }
 
         else if (cfg->stdout_path != nullptr)
@@ -85,7 +71,8 @@ uud_err uud__process_spawn(struct uud_process        *proc,
             if (err != 0) goto cleanup;
         }
 
-        if (cfg->flags & UUD_PROCESS_SILENT)
+        /* capture takes precedence over silent */
+        if ((cfg->flags & UUD_PROCESS_SILENT) && !(cfg->flags & UUD_PROCESS_CAPTURE))
         {
             if (cfg->stdout_path == nullptr)
             {
@@ -109,21 +96,27 @@ uud_err uud__process_spawn(struct uud_process        *proc,
 
     char *const *envp = (cfg != nullptr && cfg->envp != nullptr) ? cfg->envp : environ;
 
-    err = posix_spawn(&proc->pid, cmd, &actions, &attr, args, envp);
+    /* capture searches PATH for cmd, the other modes take it as a path */
+    if (pipefds[0] != -1) { err = posix_spawnp(&pid, cmd, &actions, &attr, args, envp); }
+    else
+    {
+        err = posix_spawn(&pid, cmd, &actions, &attr, args, envp);
+    }
     if (err != 0) goto cleanup;
 
-done:
+    if (pipefds[1] != -1) close(pipefds[1]);
     posix_spawn_file_actions_destroy(&actions);
     posix_spawnattr_destroy(&attr);
 
     proc->handle    = (uud_handle) pid;
     proc->pid       = (uud_pid) pid;
-    proc->read_pipe = (uud_pipe) pipe_read;
+    proc->read_pipe = (uud_pipe) pipefds[0];
     proc->running   = true;
     return UUD_OK;
 
 cleanup:
-    if (pipe_read != -1) close(pipe_read);
+    if (pipefds[0] != -1) close(pipefds[0]);
+    if (pipefds[1] != -1) close(pipefds[1]);
     posix_spawn_file_actions_destroy(&actions);
     posix_spawnattr_destroy(&attr);
     return (uud_err) err;
@@ -174,8 +167,7 @@ uud_err uud__process_kill(struct uud_process *proc)
         return (uud_err) err;
     }
 
-    proc->running = false;
-    return UUD_OK;
+    return uud__process_wait(proc);
 }
 
 uud_err uud__process_output_consume(struct uud_process *proc, uud_sbuf *out)

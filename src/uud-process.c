@@ -185,7 +185,25 @@ uud_err uud_process_output_consume(struct uud_process *proc, uud_sbuf *out)
 {
     if (proc == nullptr || out == nullptr || out->data == nullptr) return UUD_ERR_NULLPTR;
 
-    uud__process_output_consume(proc, out);
-
-    return UUD_OK;
+    return uud__process_output_consume(proc, out);
 }
+
+struct uud_process
+{
+    uud_handle handle;
+    uud_pid    pid;
+    uud_pipe   read_pipe;
+    uud_int    exit_code;
+    bool       running;
+
+    struct uud_alloc *alloc;
+};
+
+uud_pid uud_process_get_pid(struct uud_process *proc)
+{ return proc != nullptr ? proc->pid : 0; }
+
+uud_int uud_process_get_exit_code(struct uud_process *proc)
+{ return proc != nullptr ? proc->exit_code : -1; }
+
+bool uud_process_is_running(const struct uud_process *proc)
+{ return proc != nullptr && proc->running; }

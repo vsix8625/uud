@@ -2,7 +2,7 @@
 
 #include <stdarg.h>
 
-#include "uud/types.h"
+#include "uud/string.h"
 #include "uud/log.h"
 #include "uud/sys.h"
 
@@ -49,6 +49,7 @@ uud_err uud__fs_rmrf(const char *path);
 uud_err uud__fs_mv(const char *src, const char *dst);
 uud_err uud__fs_getcwd(char *buf, uud_usize cap);
 uud_err uud__fs_which(const char *name, char *out, uud_usize cap);
+char   *uud__fs_realpath(uud_string path);
 
 struct uud_arena;
 

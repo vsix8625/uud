@@ -141,3 +141,10 @@ uud_err uud_fs_which(const char *name, char *out, uud_usize cap)
 
     return uud__fs_which(name, out, cap);
 }
+
+char *uud_fs_realpath(uud_string path)
+{
+    if (path.data == nullptr || path.len == 0) return nullptr;
+
+    return uud__fs_realpath(path);
+}

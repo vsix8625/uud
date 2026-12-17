@@ -1,6 +1,6 @@
 # UUD API Reference
 
-**Version:** 0.5.1
+**Version:** 0.5.3
 
 > Automatically generated from public headers.
 
@@ -195,6 +195,8 @@ UUD_API UUD_NODISCARD uud_err    uud_fs_mv(const char *src, const char *dst);
 UUD_API UUD_NODISCARD uud_string uud_fs_getcwd(char *buf, uud_usize cap);
 
 UUD_API UUD_NODISCARD uud_err    uud_fs_which(const char *name, char *out, uud_usize cap);
+
+UUD_API UUD_NODISCARD char *uud_fs_realpath(uud_string path);
 ```
 
 ### `uud/log.h`
@@ -218,6 +220,18 @@ UUD_API void uud_log_ctx_destroy(struct uud_log_ctx **pctx);
 
 UUD_API void uud_log(struct uud_log_ctx *ctx, uud_log_level level, const char *fmt, ...)
     UUD_PRINTF(3, 4);
+
+UUD_API uud_err uud_puts(const char *s);
+```
+
+### `uud/path.h`
+
+```c
+UUD_API UUD_NODISCARD char *uud_path_join(uud_string a, uud_string b, const char delim);
+
+UUD_API UUD_NODISCARD char *uud_path_normalize(uud_string path, const char delim);
+
+UUD_API UUD_NODISCARD char *uud_path_normalize_native(uud_string path);
 ```
 
 ### `uud/process.h`
@@ -263,6 +277,11 @@ UUD_API void uud_string_print(uud_string s);
 
 UUD_API UUD_NODISCARD uud_string uud_string_format(char *buf, uud_usize cap, const char *fmt, ...);
 
+UUD_API UUD_NODISCARD uud_string uud_string_concat(char      *buf,
+                                                   uud_usize  cap,
+                                                   uud_string a,
+                                                   uud_string b);
+
 UUD_API UUD_NODISCARD uud_string uud_string_slice(uud_string s, uud_usize start, uud_usize len);
 
 UUD_API UUD_NODISCARD uud_string uud_string_trim(uud_string s);
@@ -291,7 +310,7 @@ UUD_API uud_string uud_string_to_cstr(char *buf, uud_usize cap, uud_string s);
 
 UUD_API UUD_NODISCARD uud_string uud_string_from_cstr(const char *s);
 
-UUD_API UUD_NODISCARD uud_sbuf uud_string_buf_init(char *buf, uud_usize cap);
+UUD_API UUD_NODISCARD uud_sbuf uud_string_buf_set(char *buf, uud_usize cap);
 
 UUD_API void uud_string_buf_push(uud_sbuf *sbuf, const char *fmt, ...) UUD_PRINTF(2, 3);
 ```
@@ -370,6 +389,7 @@ UUD_API UUD_NODISCARD struct uud_alloc uud_memstat_alloc(struct uud_memstat *m);
 - `uud/fs.h`
 - `uud/linux/memstat.h` (Linux)
 - `uud/log.h`
+- `uud/path.h`
 - `uud/process.h`
 - `uud/string.h`
 - `uud/sys.h`

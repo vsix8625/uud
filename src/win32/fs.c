@@ -186,7 +186,7 @@ uud_err uud__fs_getcwd(char *buf, uud_usize cap)
 
     if (_wgetcwd(w, UUD__WIN_PATH_MAX) == nullptr) return (uud_err) errno;
 
-    uud_i32 n = (cap > INT32_MAX) ? INT32_MAX : (uud_i32) cap;
+    uud_int n = (cap > INT32_MAX) ? INT32_MAX : (uud_int) cap;
 
     if (!uud__wide_to_utf8(w, buf, n))
     {
@@ -263,7 +263,7 @@ uud_err uud__fs_which(const char *name, char *out, uud_usize cap)
 
     if (!found) return (uud_err) ENOENT;
 
-    uud_i32 n = (cap > INT32_MAX) ? INT32_MAX : (uud_i32) cap;
+    uud_int n = (cap > INT32_MAX) ? INT32_MAX : (uud_int) cap;
 
     if (!uud__wide_to_utf8(res, out, n))
     {
@@ -275,3 +275,84 @@ uud_err uud__fs_which(const char *name, char *out, uud_usize cap)
 }
 
 // ----------------------------------------------------------------------------------------------------
+
+char *uud__fs_realpath(uud_string path)
+{
+    char s[UUD_PATH_MAX];
+    uud_string_to_cstr(s, sizeof(s), path);
+
+    wchar_t wpath[UUD_SIZE_256];
+    if (!uud__utf8_to_wide(s, wpath, UUD_SIZE_256)) return nullptr;
+
+    HANDLE h = CreateFileW(wpath,
+                           0,
+                           FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           nullptr,
+                           OPEN_EXISTING,
+                           FILE_FLAG_BACKUP_SEMANTICS,
+                           nullptr);
+
+    if (h == INVALID_HANDLE_VALUE) return nullptr;
+
+    DWORD size = GetFinalPathNameByHandleW(h, nullptr, 0, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+
+    if (size == 0)
+    {
+        CloseHandle(h);
+        return nullptr;
+    }
+
+    wchar_t *resolved = malloc((size + 1) * sizeof(wchar_t));
+    if (resolved == nullptr)
+    {
+        CloseHandle(h);
+        return nullptr;
+    }
+
+    DWORD len =
+        GetFinalPathNameByHandleW(h, resolved, size + 1, FILE_NAME_NORMALIZED | VOLUME_NAME_DOS);
+
+    CloseHandle(h);
+
+    if (len == 0 || len > size)
+    {
+        free(resolved);
+        return nullptr;
+    }
+
+    uud_int utf8_size = WideCharToMultiByte(
+        CP_UTF8, WC_ERR_INVALID_CHARS, resolved, -1, nullptr, 0, nullptr, nullptr);
+
+    if (utf8_size == 0)
+    {
+        free(resolved);
+        return nullptr;
+    }
+
+    char *result = malloc((uud_usize) utf8_size);
+    if (result == nullptr)
+    {
+        free(resolved);
+        return nullptr;
+    }
+
+    wchar_t *resolved_path = resolved;
+    if (wcsncmp(resolved_path, L"\\\\?\\", 4) == 0) resolved_path += 4;
+
+    if (WideCharToMultiByte(CP_UTF8,
+                            WC_ERR_INVALID_CHARS,
+                            resolved_path,
+                            -1,
+                            result,
+                            utf8_size,
+                            nullptr,
+                            nullptr) == 0)
+    {
+        free(resolved);
+        free(result);
+        return nullptr;
+    }
+
+    free(resolved);
+    return result;
+}

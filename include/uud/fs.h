@@ -17,4 +17,7 @@ UUD_API UUD_NODISCARD uud_err    uud_fs_mv(const char *src, const char *dst);
 UUD_API UUD_NODISCARD uud_string uud_fs_getcwd(char *buf, uud_usize cap);
 UUD_API UUD_NODISCARD uud_err    uud_fs_which(const char *name, char *out, uud_usize cap);
 
+/* returns: heap allocated buffer, caller should deallocate using free() */
+UUD_API UUD_NODISCARD char *uud_fs_realpath(uud_string path);
+
 UUD_END_DECLS

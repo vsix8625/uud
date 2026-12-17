@@ -10,6 +10,14 @@
 #include "uud/fs.h"
 #include "uud/error.h"
 
+// heap allocated string
+char *uud__fs_realpath(uud_string path)
+{
+    char s[UUD_PATH_MAX];
+    uud_string_to_cstr(s, sizeof(s), path);
+    return realpath(s, nullptr);
+}
+
 bool uud__fs_isdir(const char *path)
 {
     struct stat st;

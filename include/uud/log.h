@@ -41,4 +41,6 @@ UUD_API void uud_log_ctx_destroy(struct uud_log_ctx **pctx);
 UUD_API void uud_log(struct uud_log_ctx *ctx, uud_log_level level, const char *fmt, ...)
     UUD_PRINTF(3, 4);
 
+UUD_API uud_err uud_puts(const char *s);
+
 UUD_END_DECLS

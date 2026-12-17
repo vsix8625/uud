@@ -248,3 +248,10 @@ void uud_log(struct uud_log_ctx *ctx, uud_log_level level, const char *fmt, ...)
 
     va_end(args);
 }
+
+uud_err uud_puts(const char *s)
+{
+    if (s == nullptr) return UUD_ERR_NULLPTR;
+    uud_int e = puts(s);
+    return e != EOF ? UUD_OK : (uud_err) e;
+}

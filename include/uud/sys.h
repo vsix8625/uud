@@ -32,4 +32,7 @@ UUD_API UUD_NODISCARD uud_u64 uud_ram_available(void);
 
 UUD_API UUD_NODISCARD uud_u64 uud_ram_used(void);
 
+UUD_API UUD_NODISCARD bool        uud_sys_find_self(void);
+UUD_API UUD_NODISCARD const char *uud_sys_get_self(void);
+
 UUD_END_DECLS

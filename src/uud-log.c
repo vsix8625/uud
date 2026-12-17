@@ -197,20 +197,22 @@ uud_err uud__vlog(struct uud_log_ctx *ctx, uud_log_level level, const char *fmt,
     /* retry on heap */
     if (total > limit)
     {
-        uud_usize alloc = total + 1;
-        if (alloc > UUD_LOG_HEAP_MAX) alloc = UUD_LOG_HEAP_MAX;
+        uud_usize alloc = total >= UUD_LOG_HEAP_MAX ? UUD_LOG_HEAP_MAX : total + 1;
 
-        heap = a->alloc(nullptr, alloc);
-        if (heap != nullptr)
+        if (alloc > hdr_len)
         {
-            memcpy(heap, stack_buf, hdr_len);
+            heap = a->alloc(nullptr, alloc);
+            if (heap != nullptr)
+            {
+                memcpy(heap, stack_buf, hdr_len);
 
-            va_copy(aq, args);
-            vsnprintf(heap + hdr_len, alloc - hdr_len, fmt, aq);
-            va_end(aq);
+                va_copy(aq, args);
+                vsnprintf(heap + hdr_len, alloc - hdr_len, fmt, aq);
+                va_end(aq);
 
-            buf   = heap;
-            limit = alloc - 1;
+                buf   = heap;
+                limit = alloc - 1;
+            }
         }
 
         if (total > limit)

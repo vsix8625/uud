@@ -34,12 +34,12 @@ static uud_err map_error(DWORD e)
     }
 }
 
-static uud_err utf8_to_wide_alloc(const char *s, wchar_t **out)
+uud_err uud__utf8_to_wide_alloc(const char *s, wchar_t **out)
 {
-    int len = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s, -1, nullptr, 0);
+    uud_int len = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s, -1, nullptr, 0);
     if (len <= 0) return (uud_err) EILSEQ;
 
-    wchar_t *w = malloc((size_t) len * sizeof(*w));
+    wchar_t *w = malloc((uud_usize) len * sizeof(*w));
     if (w == nullptr) return UUD_ERR_ALLOCATION_FAILED;
 
     uud_err e = uud__to_wide(s, w, len);
@@ -53,14 +53,14 @@ static uud_err utf8_to_wide_alloc(const char *s, wchar_t **out)
     return UUD_OK;
 }
 
-static bool put_wchar(wchar_t *buf, size_t *len, wchar_t c)
+static bool put_wchar(wchar_t *buf, uud_usize *len, wchar_t c)
 {
     if (*len + 1 >= UUD__WIN_CMDLINE_MAX) return false;
     buf[(*len)++] = c;
     return true;
 }
 
-static bool put_arg(wchar_t *buf, size_t *len, const wchar_t *arg)
+static bool put_arg(wchar_t *buf, uud_usize *len, const wchar_t *arg)
 {
     bool quote = arg[0] == L'\0' || wcspbrk(arg, L" \t\n\v\"") != nullptr;
 
@@ -68,12 +68,13 @@ static bool put_arg(wchar_t *buf, size_t *len, const wchar_t *arg)
     {
         while (*arg != L'\0')
             if (!put_wchar(buf, len, *arg++)) return false;
+
         return true;
     }
 
     if (!put_wchar(buf, len, L'"')) return false;
 
-    size_t slashes = 0;
+    uud_usize slashes = 0;
 
     for (; *arg != L'\0'; arg++)
     {
@@ -82,7 +83,7 @@ static bool put_arg(wchar_t *buf, size_t *len, const wchar_t *arg)
         {
             if (*arg == L'"')
             {
-                for (size_t i = 0; i <= slashes; i++)
+                for (uud_usize i = 0; i <= slashes; i++)
                     if (!put_wchar(buf, len, L'\\')) return false;
             }
             slashes = 0;
@@ -91,7 +92,7 @@ static bool put_arg(wchar_t *buf, size_t *len, const wchar_t *arg)
         if (!put_wchar(buf, len, *arg)) return false;
     }
 
-    for (size_t i = 0; i < slashes; i++)
+    for (uud_usize i = 0; i < slashes; i++)
         if (!put_wchar(buf, len, L'\\')) return false;
 
     return put_wchar(buf, len, L'"');
@@ -105,14 +106,14 @@ static uud_err build_cmdline(const char *cmd, char **args, wchar_t **out)
     char *fallback[] = {(char *) cmd, nullptr};
     if (args == nullptr || args[0] == nullptr) args = fallback;
 
-    size_t  len = 0;
-    uud_err e   = UUD_OK;
+    uud_usize len = 0;
+    uud_err   e   = UUD_OK;
 
-    for (size_t i = 0; args[i] != nullptr && e == UUD_OK; i++)
+    for (uud_usize i = 0; args[i] != nullptr && e == UUD_OK; i++)
     {
         wchar_t *warg = nullptr;
 
-        e = utf8_to_wide_alloc(args[i], &warg);
+        e = uud__utf8_to_wide_alloc(args[i], &warg);
         if (e != UUD_OK) break;
 
         if ((i > 0 && !put_wchar(line, &len, L' ')) || !put_arg(line, &len, warg))
@@ -136,7 +137,7 @@ static uud_err resolve_program(const char *cmd, wchar_t *out, DWORD cap)
 {
     wchar_t *wcmd = nullptr;
 
-    uud_err e = utf8_to_wide_alloc(cmd, &wcmd);
+    uud_err e = uud__utf8_to_wide_alloc(cmd, &wcmd);
     if (e != UUD_OK) return e;
 
     wchar_t *path = nullptr;
@@ -146,7 +147,7 @@ static uud_err resolve_program(const char *cmd, wchar_t *out, DWORD cap)
     {
         DWORD need = GetEnvironmentVariableW(L"PATH", nullptr, 0);
 
-        path = calloc((size_t) need + 1, sizeof(*path));
+        path = calloc((uud_usize) need + 1, sizeof(*path));
         if (path == nullptr)
         {
             free(wcmd);
@@ -186,30 +187,30 @@ static uud_err resolve_program(const char *cmd, wchar_t *out, DWORD cap)
 
 static uud_err build_env_block(char **envp, wchar_t **out)
 {
-    size_t total = 0;
+    uud_usize total = 0;
 
-    for (size_t i = 0; envp[i] != nullptr; i++)
+    for (uud_usize i = 0; envp[i] != nullptr; i++)
     {
-        int len = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, envp[i], -1, nullptr, 0);
+        uud_int len = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, envp[i], -1, nullptr, 0);
         if (len <= 0) return (uud_err) EILSEQ;
-        total += (size_t) len;
+        total += (uud_usize) len;
     }
 
     wchar_t *block = calloc(total + 2, sizeof(*block));
     if (block == nullptr) return UUD_ERR_ALLOCATION_FAILED;
 
-    size_t off = 0;
+    uud_usize off = 0;
 
-    for (size_t i = 0; envp[i] != nullptr; i++)
+    for (uud_usize i = 0; envp[i] != nullptr; i++)
     {
-        int len = MultiByteToWideChar(
-            CP_UTF8, MB_ERR_INVALID_CHARS, envp[i], -1, block + off, (int) (total - off));
+        uud_int len = MultiByteToWideChar(
+            CP_UTF8, MB_ERR_INVALID_CHARS, envp[i], -1, block + off, (uud_int) (total - off));
         if (len <= 0)
         {
             free(block);
             return (uud_err) EILSEQ;
         }
-        off += (size_t) len;
+        off += (uud_usize) len;
     }
 
     *out = block;
@@ -237,7 +238,7 @@ static uud_err open_stdout_file(const char *path, const char *working_dir, HANDL
 {
     wchar_t *wpath = nullptr;
 
-    uud_err e = utf8_to_wide_alloc(path, &wpath);
+    uud_err e = uud__utf8_to_wide_alloc(path, &wpath);
     if (e != UUD_OK) return e;
 
     bool absolute =
@@ -247,12 +248,12 @@ static uud_err open_stdout_file(const char *path, const char *working_dir, HANDL
     {
         wchar_t *wdir = nullptr;
 
-        e = utf8_to_wide_alloc(working_dir, &wdir);
+        e = uud__utf8_to_wide_alloc(working_dir, &wdir);
         if (e == UUD_OK)
         {
-            size_t   dlen = wcslen(wdir);
-            size_t   plen = wcslen(wpath);
-            wchar_t *full = malloc((dlen + plen + 2) * sizeof(*full));
+            uud_usize dlen = wcslen(wdir);
+            uud_usize plen = wcslen(wpath);
+            wchar_t  *full = malloc((dlen + plen + 2) * sizeof(*full));
 
             if (full == nullptr) { e = UUD_ERR_ALLOCATION_FAILED; }
             else
@@ -304,7 +305,7 @@ static uud_err create_child(const wchar_t       *program,
     HANDLE inherit[3];
     DWORD  count = 0;
 
-    for (int i = 0; i < 3; i++)
+    for (uud_int i = 0; i < 3; i++)
     {
         bool seen = std[i] == nullptr;
         for (DWORD j = 0; j < count; j++) seen = seen || inherit[j] == std[i];
@@ -409,7 +410,7 @@ uud_err uud__process_spawn(struct uud_process        *proc,
 
     if (cfg != nullptr && cfg->working_dir != nullptr)
     {
-        e = utf8_to_wide_alloc(cfg->working_dir, &dir);
+        e = uud__utf8_to_wide_alloc(cfg->working_dir, &dir);
         if (e != UUD_OK) goto cleanup;
     }
 

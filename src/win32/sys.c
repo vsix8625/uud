@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "../internal.h"
+#include "internal-win32.h"
 
 #define UUD__WIN32_CRT_FD_MAX 8192
 
@@ -84,4 +85,48 @@ uud_u64 uud__ram_available(void)
     MEMORYSTATUSEX ms = {.dwLength = sizeof ms};
     if (!GlobalMemoryStatusEx(&ms)) return 0;
     return (uud_u64) ms.ullAvailPhys;
+}
+
+static char      self[UUD_PATH_MAX];
+static bool      self_found = false;
+static INIT_ONCE self_once  = INIT_ONCE_STATIC_INIT;
+
+static BOOL CALLBACK find_self_once(PINIT_ONCE once, PVOID param, PVOID *ctx)
+{
+    UUD_UNUSED(once);
+    UUD_UNUSED(param);
+    UUD_UNUSED(ctx);
+
+    wchar_t wpath[UUD_PATH_MAX];
+    uud_u32 wcap = (uud_u32) (sizeof(wpath) / sizeof(wpath[0]));
+    uud_u32 n    = GetModuleFileNameW(nullptr, wpath, wcap);
+    if (n == 0 || (n == wcap && GetLastError() == ERROR_INSUFFICIENT_BUFFER))
+    {
+        self[0]    = UUD_CHAR_NULTERM;
+        self_found = false;
+        return TRUE;
+    }
+
+    uud_i32 utf8_len = uud__wide_to_utf8(wpath, self, (uud_i32) sizeof(self));
+    if (utf8_len <= 0)
+    {
+        self[0]    = UUD_CHAR_NULTERM;
+        self_found = false;
+        return TRUE;
+    }
+
+    self_found = true;
+    return TRUE;
+}
+
+bool uud__sys_find_self(void)
+{
+    InitOnceExecuteOnce(&self_once, find_self_once, nullptr, nullptr);
+    return self_found;
+}
+
+const char *uud__sys_get_self(void)
+{
+    if (self[0] == UUD_CHAR_NULTERM) return UUD_NULL_STRING;
+    return self;
 }

@@ -21,7 +21,6 @@ char *uud_path_join(uud_string a, uud_string b, const char delim)
 static bool is_separator(char c)
 { return (c == UUD_CHAR_SLASH || c == UUD_CHAR_BACKSLASH); }
 
-// TODO: work in progress
 char *uud_path_normalize(uud_string path, const char delim)
 {
     if (path.data == nullptr || path.len == 0) return nullptr;

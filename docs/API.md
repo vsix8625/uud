@@ -1,6 +1,6 @@
 # UUD API Reference
 
-**Version:** 0.5.3
+**Version:** 0.5.6
 
 > Automatically generated from public headers.
 
@@ -28,6 +28,18 @@ typedef enum
     UUD_LOG_NO_TIME = 0,
     UUD_LOG_TIME
 } uud_log_time;
+```
+
+### `uud/mutex.h`
+
+```c
+typedef CRITICAL_SECTION   uud_mutex;
+
+typedef CONDITION_VARIABLE uud_cond;
+
+typedef pthread_mutex_t uud_mutex;
+
+typedef pthread_cond_t  uud_cond;
 ```
 
 ### `uud/process.h`
@@ -176,21 +188,15 @@ UUD_API UUD_NODISCARD bool       uud_fs_isdir(uud_string path);
 
 UUD_API UUD_NODISCARD bool       uud_fs_isfile(uud_string path);
 
-UUD_API UUD_NODISCARD bool       uud_fs_isdir_cstr(const char *path);
-
-UUD_API UUD_NODISCARD bool       uud_fs_isfile_cstr(const char *path);
-
 UUD_API UUD_NODISCARD bool       uud_fs_isexec(const char *path);
 
 UUD_API UUD_NODISCARD bool       uud_fs_exist(const char *path);
 
 UUD_API UUD_NODISCARD uud_err    uud_fs_mkdir(uud_string path);
 
-UUD_API UUD_NODISCARD uud_err    uud_fs_mkdir_cstr(const char *s);
+UUD_API uud_err                  uud_fs_rmrf(const char *s);
 
-UUD_API UUD_NODISCARD uud_err    uud_fs_rmrf(const char *s);
-
-UUD_API UUD_NODISCARD uud_err    uud_fs_mv(const char *src, const char *dst);
+UUD_API uud_err                  uud_fs_mv(const char *src, const char *dst);
 
 UUD_API UUD_NODISCARD uud_string uud_fs_getcwd(char *buf, uud_usize cap);
 
@@ -222,6 +228,20 @@ UUD_API void uud_log(struct uud_log_ctx *ctx, uud_log_level level, const char *f
     UUD_PRINTF(3, 4);
 
 UUD_API uud_err uud_puts(const char *s);
+```
+
+### `uud/mutex.h`
+
+```c
+UUD_API uud_err uud_mutex_init(uud_mutex *m);
+
+UUD_API uud_err uud_mutex_destroy(uud_mutex *m);
+
+UUD_API uud_err uud_mutex_lock(uud_mutex *m);
+
+UUD_API uud_err uud_mutex_unlock(uud_mutex *m);
+
+UUD_API uud_err uud_mutex_trylock(uud_mutex *m);
 ```
 
 ### `uud/path.h`
@@ -268,6 +288,12 @@ UUD_API UUD_NODISCARD char      **uud_process_args_get(struct uud_process_args *
 UUD_API UUD_NODISCARD uud_usize   uud_process_args_get_cap(struct uud_process_args *argv);
 
 UUD_API void                      uud_process_args_debug(struct uud_process_args *argv);
+
+UUD_API UUD_NODISCARD uud_u32 uud_process_get_pid(const struct uud_process *proc);
+
+UUD_API UUD_NODISCARD uud_int uud_process_get_exit_code(const struct uud_process *proc);
+
+UUD_API UUD_NODISCARD bool    uud_process_is_running(const struct uud_process *proc);
 ```
 
 ### `uud/string.h`
@@ -325,6 +351,10 @@ UUD_API UUD_NODISCARD uud_u64 uud_ram_total(void);
 UUD_API UUD_NODISCARD uud_u64 uud_ram_available(void);
 
 UUD_API UUD_NODISCARD uud_u64 uud_ram_used(void);
+
+UUD_API UUD_NODISCARD bool        uud_sys_find_self(void);
+
+UUD_API UUD_NODISCARD const char *uud_sys_get_self(void);
 ```
 
 ### `uud/time.h`
@@ -389,6 +419,7 @@ UUD_API UUD_NODISCARD struct uud_alloc uud_memstat_alloc(struct uud_memstat *m);
 - `uud/fs.h`
 - `uud/linux/memstat.h` (Linux)
 - `uud/log.h`
+- `uud/mutex.h`
 - `uud/path.h`
 - `uud/process.h`
 - `uud/string.h`

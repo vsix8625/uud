@@ -204,9 +204,7 @@ uud_sbuf uud_string_buf_set(char *buf, uud_usize cap)
 
 void uud_string_buf_push(uud_sbuf *sbuf, const char *fmt, ...)
 {
-    if (sbuf == nullptr || fmt == nullptr) return;
-
-    if (sbuf->offset >= sbuf->cap) return;
+    if (sbuf == nullptr || fmt == nullptr || sbuf->cap == 0 || sbuf->offset >= sbuf->cap) return;
 
     va_list args;
     va_start(args, fmt);

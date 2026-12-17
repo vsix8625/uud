@@ -34,18 +34,6 @@ bool uud_fs_isfile(uud_string path)
     return uud__fs_isfile(tmp);
 }
 
-bool uud_fs_isdir_cstr(const char *path)
-{
-    if (path == nullptr) return false;
-    return uud__fs_isdir(path);
-}
-
-bool uud_fs_isfile_cstr(const char *path)
-{
-    if (path == nullptr) return false;
-    return uud__fs_isfile(path);
-}
-
 bool uud_fs_isexec(const char *path)
 {
     if (path == nullptr) return false;
@@ -106,9 +94,6 @@ uud_err uud_fs_mkdir(uud_string path)
 
     return uud__fs_mkdir(tmp);
 }
-
-uud_err uud_fs_mkdir_cstr(const char *path)
-{ return uud_fs_mkdir(uud_string_from_cstr(path)); }
 
 uud_err uud_fs_rmrf(const char *path)
 {

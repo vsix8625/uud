@@ -61,3 +61,6 @@ void              uud__arena_set_base(struct uud_arena *a, void *base);
 bool              uud__arena_commit(void *base, uud_usize size);
 
 // ----------------------------------------------------------------------------------------------------
+
+bool        uud__sys_find_self(void);
+const char *uud__sys_get_self(void);

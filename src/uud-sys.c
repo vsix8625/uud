@@ -18,3 +18,9 @@ uud_u64 uud_ram_used(void)
     uud_u64 avail = uud_ram_available();
     return (total > avail) ? total - avail : 0;
 }
+
+bool uud_sys_find_self(void)
+{ return uud__sys_find_self(); }
+
+const char *uud_sys_get_self(void)
+{ return uud__sys_get_self(); }
